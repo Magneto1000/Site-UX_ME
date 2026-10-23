@@ -592,11 +592,12 @@
         </span>
 
 <!-- ================= JANELA FLUTUANTE DO CHAT ================= -->
+     <!-- ================= JANELA DO CHAT (FULLSCREEN NO MOBILE) ================= -->
     <div id="chat-window" 
-         class="fixed bottom-24 right-4 sm:right-6 z-50 w-[calc(100vw-2rem)] sm:w-[390px] h-[520px] max-h-[75vh] bg-neutral-900/95 backdrop-blur-2xl border border-white/15 rounded-3xl shadow-[0_25px_60px_-15px_rgba(0,0,0,0.95)] flex flex-col overflow-hidden transition-all duration-300 origin-bottom-right scale-90 opacity-0 pointer-events-none">
+         class="fixed inset-0 sm:inset-auto sm:bottom-24 sm:right-6 z-50 w-full h-[100dvh] sm:w-[400px] sm:h-[550px] sm:max-h-[80vh] bg-neutral-950 sm:bg-neutral-900/95 backdrop-blur-2xl rounded-none sm:rounded-3xl sm:border sm:border-white/15 shadow-2xl flex flex-col overflow-hidden transition-all duration-300 origin-center sm:origin-bottom-right scale-95 opacity-0 pointer-events-none">
         
-        <!-- Cabeçalho -->
-        <div class="px-4 py-3.5 border-b border-white/10 flex items-center justify-between bg-white/[0.02]">
+        <!-- Cabeçalho (com padding extra no mobile para a barra de status) -->
+        <div class="pt-6 pb-4 px-4 sm:py-3.5 border-b border-white/10 flex items-center justify-between bg-white/[0.02] shrink-0">
             <div class="flex items-center gap-2.5">
                 <div class="w-9 h-9 rounded-xl bg-white/10 border border-white/15 flex items-center justify-center text-white shadow-inner">
                     <i class="fa-solid fa-robot text-sm text-zinc-200"></i>
@@ -609,15 +610,15 @@
                 </div>
             </div>
 
+            <!-- Botão Fechar -->
             <button onclick="window.toggleChat()" 
-                    class="w-8 h-8 rounded-xl bg-white/5 hover:bg-white/10 text-zinc-400 hover:text-white flex items-center justify-center transition-all active:scale-90">
-                <i class="fa-solid fa-xmark text-xs"></i>
+                    class="w-9 h-9 sm:w-8 sm:h-8 rounded-xl bg-white/10 sm:bg-white/5 hover:bg-white/15 text-zinc-300 hover:text-white flex items-center justify-center transition-all active:scale-90">
+                <i class="fa-solid fa-xmark text-sm sm:text-xs"></i>
             </button>
         </div>
 
         <!-- Área de Mensagens -->
         <div id="chat-messages" class="flex-grow p-4 overflow-y-auto space-y-3 custom-scrollbar text-xs">
-            <!-- Mensagem inicial de boas-vindas -->
             <div class="flex items-start gap-2.5">
                 <div class="w-7 h-7 rounded-lg bg-zinc-800 border border-white/10 flex items-center justify-center shrink-0">
                     <i class="fa-solid fa-robot text-[11px] text-zinc-300"></i>
@@ -636,8 +637,8 @@
             </div>
         </div>
 
-        <!-- Campo de Entrada (Input) -->
-        <form id="chat-form" onsubmit="window.enviarMensagem(event)" class="p-3 border-t border-white/10 bg-neutral-950/60 flex items-center gap-2">
+        <!-- Campo de Entrada (com padding extra na base para a barra de gestos do celular) -->
+        <form id="chat-form" onsubmit="window.enviarMensagem(event)" class="p-3 pb-6 sm:pb-3 border-t border-white/10 bg-neutral-950 flex items-center gap-2 shrink-0">
             <input type="text" 
                    id="chat-input"
                    placeholder="Pergunte algo..." 
@@ -645,7 +646,7 @@
                    class="flex-grow bg-white/5 border border-white/10 rounded-xl px-3.5 py-2.5 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-white/30 transition-colors">
             
             <button type="submit" 
-                    class="w-9 h-9 rounded-xl bg-zinc-800 hover:bg-zinc-700 active:scale-95 text-white flex items-center justify-center border border-white/10 transition-all shrink-0">
+                    class="w-10 h-10 sm:w-9 sm:h-9 rounded-xl bg-zinc-800 hover:bg-zinc-700 active:scale-95 text-white flex items-center justify-center border border-white/10 transition-all shrink-0">
                 <i class="fa-solid fa-paper-plane text-xs"></i>
             </button>
         </form>
