@@ -195,95 +195,105 @@
             </article>
         </section>
 
-        
-        <section class="mb-10 sm:mb-12">
-            <div class="border-b border-white/10 pb-3 mb-6">
-                <span class="text-[10px] font-mono text-zinc-400 uppercase tracking-wider font-bold block mb-0.5">Aplicações Reais em Produção</span>
-                <h2 class="text-xl sm:text-2xl md:text-3xl font-black uppercase tracking-tight text-white break-words">
-                    Ecossistema Web, Bancos de Dados & Sites de Clientes
-                </h2>
-                <p class="text-xs sm:text-sm text-zinc-400 font-light mt-1 break-words">
-                    Projetos implantados em nuvem combinando Next.js, arquitetura baseada em componentes, autenticação segura e bancos relacionais na nuvem (Supabase SQL).
-                </p>
+        <article class="p-4 sm:p-6 md:p-8 rounded-2xl sm:rounded-3xl bg-white/[0.03] border border-white/10 backdrop-blur-sm relative overflow-hidden shadow-xl mb-6">
+            <div class="absolute top-0 left-0 w-1 h-full bg-cyan-400"></div>
+
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-8 h-8 rounded-xl bg-cyan-500/10 flex items-center justify-center text-cyan-300 shrink-0 border border-cyan-500/20">
+                        <i class="fa-solid fa-gamepad text-sm"></i>
+                    </div>
+                    <span class="text-[10px] font-mono text-zinc-400 font-bold uppercase tracking-wider break-words">Game Dev 2D • HTML5 Canvas • Firebase Serverless</span>
+                </div>
+                <a href="https://magman-sicron9.vercel.app" target="_blank" rel="noopener noreferrer" class="px-3 py-1 rounded-lg text-xs font-bold bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-400/30 text-cyan-200 transition-all w-max inline-flex items-center gap-1.5 active:scale-95 shadow-lg shadow-cyan-950/40">
+                    <span>Acessar Jogo Web</span>
+                    <i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i>
+                </a>
             </div>
- 
-            <article class="p-4 sm:p-6 md:p-8 rounded-2xl sm:rounded-3xl bg-white/[0.03] border border-white/10 backdrop-blur-sm relative overflow-hidden shadow-xl mb-6">
-                <div class="absolute top-0 left-0 w-1 h-full bg-zinc-300"></div>
 
-                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
-                    <div class="flex items-center gap-2.5">
-                        <div class="w-8 h-8 rounded-xl bg-white/10 flex items-center justify-center text-zinc-200 shrink-0">
-                            <i class="fa-solid fa-database text-sm"></i>
-                        </div>
-                        <span class="text-[10px] font-mono text-zinc-400 font-bold uppercase tracking-wider break-words">Full-Stack Application • SQL Cloud</span>
+            <h3 class="text-base sm:text-xl md:text-2xl font-black uppercase tracking-tight text-white mb-2 break-words">
+                Magman: Sicron 9 — Arcade Espacial de Extração Magnética
+            </h3>
+
+            <p class="text-xs sm:text-sm text-zinc-300 font-light leading-relaxed mb-4 break-words">
+                Jogo web 2D construído nativamente em <strong>HTML5 Canvas</strong>, <strong>CSS3 Responsivo (100dvh)</strong> e <strong>JavaScript Modular</strong>, com backend gerenciado pelo <strong>Firebase (Authentication & Cloud Firestore)</strong>. O jogador assume o traje do astronauta Magman para explorar um catálogo de <strong>50 planetas procedurais</strong>, utilizando inversão de polaridade magnética para saltar pelo relevo infinito, minerar blocos úteis abrindo valas no solo, conter ondas cumulativas de caranguejos alienígenas e carregar a plataforma cargueira orbital sob um cronômetro tático de 4 minutos.
+            </p>
+
+            <!-- Grade com as 7 Telas/Mídias do Projeto -->
+            <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-7 gap-2.5 mb-4">
+                <!-- 1. Sistema de Login -->
+                <div class="p-1.5 rounded-lg bg-neutral-900 border border-white/10 cursor-pointer group" onclick="window.open('CAMINHO_IMAGEM_LOGIN_AQUI', '_blank')">
+                    <div class="aspect-video rounded overflow-hidden bg-black mb-1">
+                        <img src="/midias/magman/login.jpeg" alt="Sistema de Login" class="w-full h-full object-cover grayscale group-hover:grayscale-0 transition-all duration-300">
                     </div>
-                    <a href="https://meu-blog-jade.vercel.app" target="_blank" rel="noopener noreferrer" class="px-3 py-1 rounded-lg text-xs font-bold bg-white/10 hover:bg-white/20 border border-white/15 text-white transition-all w-max inline-flex items-center gap-1.5 active:scale-95">
-                        <span>Acessar Plataforma Web</span>
-                        <i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i>
-                    </a>
+                    <span class="text-[9px] font-mono text-zinc-400 block text-center break-words">Login & Acesso</span>
                 </div>
 
-                <h3 class="text-base sm:text-xl md:text-2xl font-black uppercase tracking-tight text-white mb-2 break-words">
-                    Repositório Próprio de Artigos: JN Tito Neto Blog
-                </h3>
-
-                <p class="text-xs sm:text-sm text-zinc-300 font-light leading-relaxed mb-4 break-words">
-                    Plataforma moderna de publicação de conteúdos técnicos desenvolvida em <strong>Next.js</strong> e <strong>TypeScript</strong>. O sistema conta com módulo de autenticação de usuários, painel administrativo protegido para criação e edição de artigos em tempo real e banco de dados relacional hospedado na infraestrutura gerenciada do <strong>Supabase (PostgreSQL)</strong>.
-                </p>
-
-     
-                <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-5 gap-2.5 mb-4">
-                    <div class="p-1.5 rounded-lg bg-neutral-900 border border-white/10 cursor-pointer group" onclick="window.open('/midias/blog_my/area_principal.jpeg', '_blank')">
-                        <div class="aspect-video rounded overflow-hidden bg-black mb-1">
-                            <img src="/midias/blog_my/area_principal.jpeg" alt="Área Principal" class="w-full h-full object-cover grayscale group-hover:grayscale-0 transition-all duration-300">
-                        </div>
-                        <span class="text-[9px] font-mono text-zinc-400 block text-center break-words">Área Principal</span>
+                <!-- 2. Planetas para Explorar -->
+                <div class="p-1.5 rounded-lg bg-neutral-900 border border-white/10 cursor-pointer group" onclick="window.open('CAMINHO_IMAGEM_PLANETAS_AQUI', '_blank')">
+                    <div class="aspect-video rounded overflow-hidden bg-black mb-1">
+                        <img src="/midias/magman/planetas.jpeg" alt="Planetas para Explorar" class="w-full h-full object-cover grayscale group-hover:grayscale-0 transition-all duration-300">
                     </div>
-
-                    <div class="p-1.5 rounded-lg bg-neutral-900 border border-white/10 cursor-pointer group" onclick="window.open('/midias/blog_my/tela_user.jpeg', '_blank')">
-                        <div class="aspect-video rounded overflow-hidden bg-black mb-1">
-                            <img src="/midias/blog_my/tela_user.jpeg" alt="Painel do Usuário" class="w-full h-full object-cover grayscale group-hover:grayscale-0 transition-all duration-300">
-                        </div>
-                        <span class="text-[9px] font-mono text-zinc-400 block text-center break-words">Painel do Usuário</span>
-                    </div>
-
-                    <div class="p-1.5 rounded-lg bg-neutral-900 border border-white/10 cursor-pointer group" onclick="window.open('/midias/blog_my/tela_2.jpeg', '_blank')">
-                        <div class="aspect-video rounded overflow-hidden bg-black mb-1">
-                            <img src="/midias/blog_my/tela_2.jpeg" alt="Feed de Artigos" class="w-full h-full object-cover grayscale group-hover:grayscale-0 transition-all duration-300">
-                        </div>
-                        <span class="text-[9px] font-mono text-zinc-400 block text-center break-words">Feed de Leitura</span>
-                    </div>
-
-                    <div class="p-1.5 rounded-lg bg-neutral-900 border border-white/10 cursor-pointer group" onclick="window.open('/midias/blog_my/edit_created.jpeg', '_blank')">
-                        <div class="aspect-video rounded overflow-hidden bg-black mb-1">
-                            <img src="/midias/blog_my/edit_created.jpeg" alt="Editor de Conteúdo" class="w-full h-full object-cover grayscale group-hover:grayscale-0 transition-all duration-300">
-                        </div>
-                        <span class="text-[9px] font-mono text-zinc-400 block text-center break-words">Editor CMS</span>
-                    </div>
-
-                    <div class="p-1.5 rounded-lg bg-neutral-900 border border-white/10 cursor-pointer group" onclick="window.open('/midias/blog_my/tela_login.jpeg', '_blank')">
-                        <div class="aspect-video rounded overflow-hidden bg-black mb-1">
-                            <img src="/midias/blog_my/tela_login.jpeg" alt="Tela de Autenticação" class="w-full h-full object-cover grayscale group-hover:grayscale-0 transition-all duration-300">
-                        </div>
-                        <span class="text-[9px] font-mono text-zinc-400 block text-center break-words">Autenticação</span>
-                    </div>
+                    <span class="text-[9px] font-mono text-zinc-400 block text-center break-words">50 Mundos</span>
                 </div>
 
-                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-left">
-                    <div class="min-w-0 p-3 rounded-xl bg-neutral-900/60 border border-white/5">
-                        <span class="text-[10px] font-mono text-zinc-400 font-bold block mb-1">PostgreSQL & Supabase</span>
-                        <p class="text-xs text-zinc-300 leading-normal">Tabelas normalizadas, políticas de segurança por linha (RLS) e triggers para integridade de dados.</p>
+                <!-- 3. Magman -->
+                <div class="p-1.5 rounded-lg bg-neutral-900 border border-white/10 cursor-pointer group" onclick="window.open('CAMINHO_IMAGEM_MAGMAN_AQUI', '_blank')">
+                    <div class="aspect-video rounded overflow-hidden bg-black mb-1">
+                        <img src="/midias/magman/objetivos.jpeg" alt="Avatar Magman" class="w-full h-full object-cover grayscale group-hover:grayscale-0 transition-all duration-300">
                     </div>
-                    <div class="min-w-0 p-3 rounded-xl bg-neutral-900/60 border border-white/5">
-                        <span class="text-[10px] font-mono text-zinc-400 font-bold block mb-1">Next.js App Router</span>
-                        <p class="text-xs text-zinc-300 leading-normal">Renderização híbrida no servidor (SSR) combinada com componentes reativos para máxima velocidade.</p>
-                    </div>
-                    <div class="min-w-0 p-3 rounded-xl bg-neutral-900/60 border border-white/5 sm:col-span-2 md:col-span-1">
-                        <span class="text-[10px] font-mono text-zinc-400 font-bold block mb-1">Esteira CI/CD</span>
-                        <p class="text-xs text-zinc-300 leading-normal">Deploy contínuo automatizado na Vercel a cada commit na branch principal do repositório Git.</p>
-                    </div>
+                    <span class="text-[9px] font-mono text-zinc-400 block text-center break-words">Avatar Magman</span>
                 </div>
-            </article>
+
+                <!-- 4. Objetivo e Dinâmica do Jogo -->
+                <div class="p-1.5 rounded-lg bg-neutral-900 border border-white/10 cursor-pointer group" onclick="window.open('CAMINHO_IMAGEM_DINAMICA_AQUI', '_blank')">
+                    <div class="aspect-video rounded overflow-hidden bg-black mb-1">
+                        <img src="/midias/magman/instruções.jpeg" alt="Objetivo e Dinâmica do Jogo" class="w-full h-full object-cover grayscale group-hover:grayscale-0 transition-all duration-300">
+                    </div>
+                    <span class="text-[9px] font-mono text-zinc-400 block text-center break-words">Mineração & Nave</span>
+                </div>
+
+                <!-- 5. Os Inimigos -->
+                <div class="p-1.5 rounded-lg bg-neutral-900 border border-white/10 cursor-pointer group" onclick="window.open('CAMINHO_IMAGEM_INIMIGOS_AQUI', '_blank')">
+                    <div class="aspect-video rounded overflow-hidden bg-black mb-1">
+                        <img src="/midias/magman/inimigos.jpeg" alt="Inimigos e Asteroides" class="w-full h-full object-cover grayscale group-hover:grayscale-0 transition-all duration-300">
+                    </div>
+                    <span class="text-[9px] font-mono text-zinc-400 block text-center break-words">Inimigos & Órbita</span>
+                </div>
+
+                <!-- 6. Instruções -->
+                <div class="p-1.5 rounded-lg bg-neutral-900 border border-white/10 cursor-pointer group" onclick="window.open('CAMINHO_IMAGEM_INSTRUCOES_AQUI', '_blank')">
+                    <div class="aspect-video rounded overflow-hidden bg-black mb-1">
+                        <img src="/midias/magman/ranking.jpeg" alt="Instruções de Missão" class="w-full h-full object-cover grayscale group-hover:grayscale-0 transition-all duration-300">
+                    </div>
+                    <span class="text-[9px] font-mono text-zinc-400 block text-center break-words">Manual de Operações</span>
+                </div>
+
+                <!-- 7. Tela do Ranking 
+                <div class="p-1.5 rounded-lg bg-neutral-900 border border-white/10 cursor-pointer group" onclick="window.open('CAMINHO_IMAGEM_RANKING_AQUI', '_blank')">
+                    <div class="aspect-video rounded overflow-hidden bg-black mb-1">
+                        <img src="CAMINHO_IMAGEM_RANKING_AQUI" alt="Tela do Ranking da Federação" class="w-full h-full object-cover grayscale group-hover:grayscale-0 transition-all duration-300">
+                    </div>
+                    <span class="text-[9px] font-mono text-zinc-400 block text-center break-words">Ranking Global</span>
+                </div>-->
+            </div>
+
+            <!-- Cards Técnicos de Arquitetura -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-left">
+                <div class="min-w-0 p-3 rounded-xl bg-neutral-900/60 border border-white/5">
+                    <span class="text-[10px] font-mono text-cyan-400 font-bold block mb-1">Motor Físico & Canvas 2D</span>
+                    <p class="text-xs text-zinc-300 leading-normal">Loop a 60 FPS com repulsão dipolar no solo, terreno procedural com destruição de blocos, feixe trator e IA de empilhamento de caranguejos.</p>
+                </div>
+                <div class="min-w-0 p-3 rounded-xl bg-neutral-900/60 border border-white/5">
+                    <span class="text-[10px] font-mono text-cyan-400 font-bold block mb-1">Firebase Auth & Firestore</span>
+                    <p class="text-xs text-zinc-300 leading-normal">Autenticação persistente com regras de segurança no Firestore para sincronização de mundos conquistados e placar online da Federação.</p>
+                </div>
+                <div class="min-w-0 p-3 rounded-xl bg-neutral-900/60 border border-white/5 sm:col-span-2 md:col-span-1">
+                    <span class="text-[10px] font-mono text-cyan-400 font-bold block mb-1">Responsividade Total</span>
+                    <p class="text-xs text-zinc-300 leading-normal">Adaptação dinâmica para celulares em orientação retrato e paisagem (landscape), HUD integrado em 100dvh e controles sensíveis ao toque.</p>
+                </div>
+            </div>
+        </article>
 
      
             <article class="p-4 sm:p-6 md:p-8 rounded-2xl sm:rounded-3xl bg-white/[0.03] border border-white/10 backdrop-blur-sm relative overflow-hidden shadow-xl">
