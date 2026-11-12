@@ -201,6 +201,98 @@
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
                 <div class="flex items-center gap-2.5">
                     <div class="w-8 h-8 rounded-xl bg-cyan-500/10 flex items-center justify-center text-cyan-300 shrink-0 border border-cyan-500/20">
+                        <i class="fa-solid fa-book-open text-sm"></i>
+                    </div>
+                    <span class="text-[10px] font-mono text-zinc-400 font-bold uppercase tracking-wider break-words">Full Stack • Next.js • Supabase • Tailwind CSS</span>
+                </div>
+                <a href="https://meu-blog-jade.vercel.app/" target="_blank" rel="noopener noreferrer" class="px-3 py-1 rounded-lg text-xs font-bold bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-400/30 text-cyan-200 transition-all w-max inline-flex items-center gap-1.5 active:scale-95 shadow-lg shadow-cyan-950/40">
+                    <span>Acessar Blog / Repositório</span>
+                    <i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i>
+                </a>
+            </div>
+
+            <h3 class="text-base sm:text-xl md:text-2xl font-black uppercase tracking-tight text-white mb-2 break-words">
+                Repositório de Artigos Científicos & Publicações (Next.js & Supabase)
+            </h3>
+
+            <p class="text-xs sm:text-sm text-zinc-300 font-light leading-relaxed mb-4 break-words">
+                Plataforma web de publicação e gestão de artigos com identidade visual em <strong>Design Brutalista</strong>, desenvolvida utilizando <strong>Next.js (App Router)</strong>, <strong>Tailwind CSS</strong> e <strong>React Quill</strong>. Conta com um painel administrativo protegido e integrado ao <strong>Supabase (Auth, Database & Storage)</strong>, permitindo o gerenciamento flexível de conteúdos editoriais, salvamento de rascunhos, upload direto de arquivos PDF e exibição otimizada com leitor e botões de download customizados.
+            </p>
+
+            <!-- GRADE DE IMAGENS / PRINTS DO SISTEMA -->
+            <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-2.5 mb-4">
+                <!-- 1. Página Inicial -->
+                <div class="p-1.5 rounded-lg bg-neutral-900 border border-white/10 cursor-pointer group" onclick="window.open('/midias/blog_my/area_principal.jpeg', '_blank')">
+                    <div class="aspect-video rounded overflow-hidden bg-black mb-1">
+                        <img src="/midias/blog_my/area_principal.jpeg" alt="Página Inicial Brutalista" class="w-full h-full object-cover grayscale group-hover:grayscale-0 transition-all duration-300">
+                    </div>
+                    <span class="text-[9px] font-mono text-zinc-400 block text-center break-words">Feed de Artigos</span>
+                </div>
+
+                <!-- 2. Login Admin -->
+                <div class="p-1.5 rounded-lg bg-neutral-900 border border-white/10 cursor-pointer group" onclick="window.open('/midias/blog_my/edit_created.jpeg', '_blank')">
+                    <div class="aspect-video rounded overflow-hidden bg-black mb-1">
+                        <img src="/midias/blog_my/edit_created.jpeg" alt="Acesso Administrativo" class="w-full h-full object-cover grayscale group-hover:grayscale-0 transition-all duration-300">
+                    </div>
+                    <span class="text-[9px] font-mono text-zinc-400 block text-center break-words">Login Restrito</span>
+                </div>
+
+                <!-- 3. Dashboard -->
+                <div class="p-1.5 rounded-lg bg-neutral-900 border border-white/10 cursor-pointer group" onclick="window.open('/midias/blog_my/tela_2.jpeg', '_blank')">
+                    <div class="aspect-video rounded overflow-hidden bg-black mb-1">
+                        <img src="/midias/blog_my/tela_2.jpeg" alt="Painel de Controle" class="w-full h-full object-cover grayscale group-hover:grayscale-0 transition-all duration-300">
+                    </div>
+                    <span class="text-[9px] font-mono text-zinc-400 block text-center break-words">Dashboard & Rascunhos</span>
+                </div>
+
+                <!-- 4. Editor e Upload PDF -->
+                <div class="p-1.5 rounded-lg bg-neutral-900 border border-white/10 cursor-pointer group" onclick="window.open('/midias/blog_my/tela_login.jpeg', '_blank')">
+                    <div class="aspect-video rounded overflow-hidden bg-black mb-1">
+                        <img src="/midias/blog_my/tela_login.jpeg" alt="Editor Rich Text e Upload PDF" class="w-full h-full object-cover grayscale group-hover:grayscale-0 transition-all duration-300">
+                    </div>
+                    <span class="text-[9px] font-mono text-zinc-400 block text-center break-words">Editor & Upload PDF</span>
+                </div>
+
+                <!-- 5. Leitura e Download PDF -->
+                <div class="p-1.5 rounded-lg bg-neutral-900 border border-white/10 cursor-pointer group" onclick="window.open('/midias/blog_my/tela_user.jpeg', '_blank')">
+                    <div class="aspect-video rounded overflow-hidden bg-black mb-1">
+                        <img src="/midias/blog_my/tela_user.jpeg" alt="Página de Leitura com PDF" class="w-full h-full object-cover grayscale group-hover:grayscale-0 transition-all duration-300">
+                    </div>
+                    <span class="text-[9px] font-mono text-zinc-400 block text-center break-words">Leitor & Download</span>
+                </div>
+
+                <!-- 6. Responsividade Mobile
+                <div class="p-1.5 rounded-lg bg-neutral-900 border border-white/10 cursor-pointer group" onclick="window.open('/midias/blog/mobile.jpeg', '_blank')">
+                    <div class="aspect-video rounded overflow-hidden bg-black mb-1">
+                        <img src="/midias/blog_my/tela_user.jpeg" alt="Versão Mobile" class="w-full h-full object-cover grayscale group-hover:grayscale-0 transition-all duration-300">
+                    </div>
+                    <span class="text-[9px] font-mono text-zinc-400 block text-center break-words">Mobile Brutalista</span>
+                </div> -->
+            </div>
+
+            <!-- Cards Técnicos de Arquitetura -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-left">
+                <div class="min-w-0 p-3 rounded-xl bg-neutral-900/60 border border-white/5">
+                    <span class="text-[10px] font-mono text-cyan-400 font-bold block mb-1">Next.js App Router & UI</span>
+                    <p class="text-xs text-zinc-300 leading-normal">Arquitetura moderna baseada em rotas dinâmicas, estilização em Tailwind CSS com identidade visual brutalista e editor rico de texto integrado.</p>
+                </div>
+                <div class="min-w-0 p-3 rounded-xl bg-neutral-900/60 border border-white/5">
+                    <span class="text-[10px] font-mono text-cyan-400 font-bold block mb-1">Supabase Auth & Storage</span>
+                    <p class="text-xs text-zinc-300 leading-normal">Autenticação restrita de administrador, tabelas relacionais em tempo real para artigos/rascunhos e buckets seguros para capas e documentos em PDF com políticas RLS.</p>
+                </div>
+                <div class="min-w-0 p-3 rounded-xl bg-neutral-900/60 border border-white/5 sm:col-span-2 md:col-span-1">
+                    <span class="text-[10px] font-mono text-cyan-400 font-bold block mb-1">Gestão de Documentos</span>
+                    <p class="text-xs text-zinc-300 leading-normal">Suporte híbrido para inserção de artigos via editor de texto ou upload direto de arquivos PDF com visualização e download direto para o leitor.</p>
+                </div>
+            </div>
+      </article>
+
+        <article class="p-4 sm:p-6 md:p-8 rounded-2xl sm:rounded-3xl bg-white/[0.03] border border-white/10 backdrop-blur-sm relative overflow-hidden shadow-xl mb-6">
+            <div class="absolute top-0 left-0 w-1 h-full bg-cyan-400"></div>
+
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-8 h-8 rounded-xl bg-cyan-500/10 flex items-center justify-center text-cyan-300 shrink-0 border border-cyan-500/20">
                         <i class="fa-solid fa-gamepad text-sm"></i>
                     </div>
                     <span class="text-[10px] font-mono text-zinc-400 font-bold uppercase tracking-wider break-words">Game Dev 2D • HTML5 Canvas • Firebase Serverless</span>
@@ -222,7 +314,7 @@
             <!-- Grade com as 7 Telas/Mídias do Projeto -->
             <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-7 gap-2.5 mb-4">
                 <!-- 1. Sistema de Login -->
-                <div class="p-1.5 rounded-lg bg-neutral-900 border border-white/10 cursor-pointer group" onclick="window.open('CAMINHO_IMAGEM_LOGIN_AQUI', '_blank')">
+                <div class="p-1.5 rounded-lg bg-neutral-900 border border-white/10 cursor-pointer group" onclick="window.open('/midias/magman/login.jpeg', '_blank')">
                     <div class="aspect-video rounded overflow-hidden bg-black mb-1">
                         <img src="/midias/magman/login.jpeg" alt="Sistema de Login" class="w-full h-full object-cover grayscale group-hover:grayscale-0 transition-all duration-300">
                     </div>
@@ -230,7 +322,7 @@
                 </div>
 
                 <!-- 2. Planetas para Explorar -->
-                <div class="p-1.5 rounded-lg bg-neutral-900 border border-white/10 cursor-pointer group" onclick="window.open('CAMINHO_IMAGEM_PLANETAS_AQUI', '_blank')">
+                <div class="p-1.5 rounded-lg bg-neutral-900 border border-white/10 cursor-pointer group" onclick="window.open('/midias/magman/planetas.jpeg', '_blank')">
                     <div class="aspect-video rounded overflow-hidden bg-black mb-1">
                         <img src="/midias/magman/planetas.jpeg" alt="Planetas para Explorar" class="w-full h-full object-cover grayscale group-hover:grayscale-0 transition-all duration-300">
                     </div>
@@ -238,7 +330,7 @@
                 </div>
 
                 <!-- 3. Magman -->
-                <div class="p-1.5 rounded-lg bg-neutral-900 border border-white/10 cursor-pointer group" onclick="window.open('CAMINHO_IMAGEM_MAGMAN_AQUI', '_blank')">
+                <div class="p-1.5 rounded-lg bg-neutral-900 border border-white/10 cursor-pointer group" onclick="window.open('/midias/magman/objetivos.jpeg', '_blank')">
                     <div class="aspect-video rounded overflow-hidden bg-black mb-1">
                         <img src="/midias/magman/objetivos.jpeg" alt="Avatar Magman" class="w-full h-full object-cover grayscale group-hover:grayscale-0 transition-all duration-300">
                     </div>
@@ -246,7 +338,7 @@
                 </div>
 
                 <!-- 4. Objetivo e Dinâmica do Jogo -->
-                <div class="p-1.5 rounded-lg bg-neutral-900 border border-white/10 cursor-pointer group" onclick="window.open('CAMINHO_IMAGEM_DINAMICA_AQUI', '_blank')">
+                <div class="p-1.5 rounded-lg bg-neutral-900 border border-white/10 cursor-pointer group" onclick="window.open('/midias/magman/instruções.jpeg', '_blank')">
                     <div class="aspect-video rounded overflow-hidden bg-black mb-1">
                         <img src="/midias/magman/instruções.jpeg" alt="Objetivo e Dinâmica do Jogo" class="w-full h-full object-cover grayscale group-hover:grayscale-0 transition-all duration-300">
                     </div>
@@ -254,7 +346,7 @@
                 </div>
 
                 <!-- 5. Os Inimigos -->
-                <div class="p-1.5 rounded-lg bg-neutral-900 border border-white/10 cursor-pointer group" onclick="window.open('CAMINHO_IMAGEM_INIMIGOS_AQUI', '_blank')">
+                <div class="p-1.5 rounded-lg bg-neutral-900 border border-white/10 cursor-pointer group" onclick="window.open('/midias/magman/inimigos.jpeg', '_blank')">
                     <div class="aspect-video rounded overflow-hidden bg-black mb-1">
                         <img src="/midias/magman/inimigos.jpeg" alt="Inimigos e Asteroides" class="w-full h-full object-cover grayscale group-hover:grayscale-0 transition-all duration-300">
                     </div>
@@ -262,7 +354,7 @@
                 </div>
 
                 <!-- 6. Instruções -->
-                <div class="p-1.5 rounded-lg bg-neutral-900 border border-white/10 cursor-pointer group" onclick="window.open('CAMINHO_IMAGEM_INSTRUCOES_AQUI', '_blank')">
+                <div class="p-1.5 rounded-lg bg-neutral-900 border border-white/10 cursor-pointer group" onclick="window.open('/midias/magman/ranking.jpeg', '_blank')">
                     <div class="aspect-video rounded overflow-hidden bg-black mb-1">
                         <img src="/midias/magman/ranking.jpeg" alt="Instruções de Missão" class="w-full h-full object-cover grayscale group-hover:grayscale-0 transition-all duration-300">
                     </div>
