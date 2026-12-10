@@ -1,117 +1,315 @@
 /* ==========================================
    ARQUIVO DE LÓGICA DO CHAT (chat.js)
+   Motor Inteligente de Pontuação + Perfil Product Builder
    ========================================== */
 
-// 1. BANCO DE DADOS DA IA
-const bancoDeRespostas = {
-    // Identidade e Apresentação
-    "Oi,oi": "Oi! Tudo bem? Eu sou a IA do Tito. Pergunte-me sobre os projetos dele, formação ou habilidades!",
-    "Olá,olá": "Oi! Tudo bem? Eu sou a IA do Tito. Pergunte-me sobre os projetos dele, formação ou habilidades!",
-    "Nome,nome": "Meu nome é Juraci Nunes Tito Neto, mas pode me chamar apenas de Tito, ou Neto, se preferir. Todos me chamam assim. A propósito, muito prazer!",
-    "Sobrenome, sobrenome": "Meu nome completo é Juraci Nunes Tito Neto. O 'Neto' vem de família, mas no mercado sou mais conhecido como Tito Neto.",
-    "Apelido, apelido": "Pode me chamar de Tito ou de Neto! Fique à vontade, respondo super bem a ambos.",
-    "Idade, idade": "Tenho 33 anos, nasci no dia 27 de Julho de 1992.",
-    "Nascimento, nascimento": "Nasci em 27 de julho de 1992. Sou leonino, se você ligar para esse tipo de coisa! Haha.",
-    "Cidade, cidade": "Moro em Conceição de Macabu, no estado do Rio de Janeiro. É daqui que comando minhas operações de desenvolvimento.",
-    "Localidade, localização": "Estou sediado em Conceição de Macabu - RJ, mas atuo perfeitamente de forma remota para qualquer lugar do mundo.",
+// 1. BASE DE CONHECIMENTO ESTRUTURADA DA IA DO TITO
+const baseDeConhecimento = [
+    // --- POSICIONAMENTO & CARREIRA (FDE / PRODUCT BUILDER) ---
+    {
+        id: "posicionamento",
+        peso: 3,
+        palavrasChave: [
+            "product builder", "forward deployed", "fde", "solutions engineer",
+            "product engineer", "perfil", "quem e voce", "sobre voce", "resumo",
+            "diferencial", "hibrido", "multidisciplinar"
+        ],
+        resposta: "Sou um **Product Builder** e **AI & Full-Stack Product Engineer** (com perfil alinhado a **Forward Deployed Engineer**). Uno Engenharia de Software Full-Stack orquestrada com IA, Gestão de Produtos (PO/PM), UX/UI Design e experiência comercial/CX para diagnosticar dores reais, prototipar e lançar produtos digitais completos (0-to-1) em ciclos curtos."
+    },
+    {
+        id: "ia_orquestracao",
+        peso: 3,
+        palavrasChave: [
+            "ia", "inteligencia artificial", "llm", "agentes", "prompt", "vibe coding",
+            "orquestracao", "contexto", "automacao", "n8n", "groq", "chatbot"
+        ],
+        resposta: "Trabalho com **Engenharia de Contexto e Orquestração de IA** aplicada a produtos reais. Uso LLMs, agentes e automações (como n8n e APIs neurais) para acelerar o desenvolvimento Full-Stack e criar funcionalidades inteligentes — como fiz no **xrles.ia** — mantendo sempre rigor arquitetural para evitar dívidas técnicas."
+    },
 
-    // Formação e Educação
-    "Formação, formação": "Estou cursando Engenharia de Software (5º período) e fiz cursos de destaque como Google Project Management, Google UX Design e Python pelo Programa da Michigan University através do COURSERA.",
-    "Faculdade, faculdade": "Estou cursando Engenharia de Software (5º período) na Estácio. É um curso excelente que me deu uma base sólida de engenharia e processos.",
-    "Estudo, estudos": "No momento, divido meus estudos entre as disciplinas do 5º período de Engenharia de Software e o aperfeiçoamento prático em arquitetura e design de produtos.",
-    "Coursera, coursera": "No Coursera especializei meu perfil! Concluí as certificações profissionais do Google (UX Design e Project Management) e a trilha de Python da University of Michigan.",
-    "Michigan, michigan": "Fiz o renomado programa 'Python for Everybody' da University of Michigan via Coursera, o que solidificou muito minha lógica e manipulação de dados.",
-    "Futuro, futuro": "Pretendo começar uma Pós Graduação em Arquitetura de Software assim que terminar Engenharia de Software, e emendá-la com uma formação paralela em Ciência da Computação.",
-    "Planos, planos": "Meus planos acadêmicos são ambiciosos: finalizar Engenharia, obter o título em Ciência da Computação para dominar a matemática computacional, e me especializar como Arquiteto de Software.",
-    "Ambição, ambição": "Meu plano de carreira inclui uma Pós-Graduação focada estritamente em Arquitetura de Software, com foco em microsserviços e sistemas escaláveis de alta performance.",
+    // --- PROJETOS EM PRODUÇÃO ---
+    {
+        id: "projetos_geral",
+        peso: 2,
+        palavrasChave: [
+            "projeto", "projetos", "portfolio", "aplicativo", "aplicativos",
+            "construiu", "criou", "desenvolveu", "sistemas", "cases", "producao"
+        ],
+        resposta: "Tenho vários produtos vivos em produção! Os principais são: **StartUUP** (incubadora de Lean Startups), **xrles.ia** (SaaS de leitura de PDFs e síntese neural de voz), **Indagas Ltda.** (plataforma de conteúdo e podcast 24h), **Over Power** (produtividade gamificada), o jogo **Magman** e os portais comerciais da **UUP Software Solutions**. Quer detalhes sobre algum deles?"
+    },
+    {
+        id: "startuup",
+        peso: 4,
+        palavrasChave: ["startuup", "startup", "incubadora", "mvp", "lean"],
+        resposta: "O **StartUUP** é uma plataforma incubadora de Lean Startups que idealizei, arquitetei e desenvolvi com **Next.js, TypeScript, Prisma e PostgreSQL (Supabase)**. Ela ajuda empreendedores a validar MVPs, estruturar roadmaps compartilhados e acompanhar prazos com mecânicas visuais de engajamento."
+    },
+    {
+        id: "xrles",
+        peso: 4,
+        palavrasChave: ["xrles", "pdf", "voz", "audio", "tts", "leitura", "sintese"],
+        resposta: "O **xrles.ia** é um SaaS que construí com **Next.js 16, TypeScript e Tailwind CSS** focado em acessibilidade e produtividade: ele extrai texto de documentos PDF e converte em áudio neural natural de forma *stateless* (sem exigir cadastro ou fricção para o usuário)."
+    },
+    {
+        id: "indagas",
+        peso: 4,
+        palavrasChave: ["indagas", "podcast", "blog", "artigos", "conteudo"],
+        resposta: "A **Indagas Ltda.** é uma plataforma completa de publicação de artigos técnicos e transmissão de podcast 24h (*Indagas Cast*) que desenvolvi com Next.js, banco de dados em nuvem, notificações transacionais e fluxo automatizado de atendimento."
+    },
+    {
+        id: "uup_comercial",
+        peso: 4,
+        palavrasChave: [
+            "uup", "clientes", "livia modas", "lc produtos", "ma construcoes",
+            "tito impermeabilizacoes", "ecommerce", "comercial", "vendas"
+        ],
+        resposta: "Pela **UUP Software Solutions**, atuo de ponta a ponta — da captação comercial e negociação de escopo ao UX Writing, SEO e código. Desenvolvi catálogos digitais e portais orientados à conversão para clientes reais como **Lívia Modas**, **LC Produtos e Serviços**, **MA Construções** e **Tito Impermeabilizações**."
+    },
+    {
+        id: "jogos_overpower",
+        peso: 3,
+        palavrasChave: [
+            "jogo", "jogos", "game", "games", "magman", "over power",
+            "overpower", "gamificacao", "claquette", "simulador", "simuladores"
+        ],
+        resposta: "Adoro unir engenharia e gamificação! Criei o **Magman** (jogo de ação espacial com física e polaridade magnética em JS/web), o **Over Power** (app gamificado de gestão de tarefas), o **Claquette** (UX para descoberta de mídia) e simuladores educacionais em Python."
+    },
 
-    // Projetos e Portfólio
-    "Projetos, projetos": "Desenvolvi simuladores em Python, a plataforma Clean City e o jogo Magman. Atualmente meu foco total está no Over Power: um game de microgerenciamento de tarefas via gamificação.",
-    "Aplicativos, aplicativos": "O Over Power é o meu projeto principal no momento. É um web app focado em desenvolvimento pessoal e gerenciamento de tarefas, que utiliza mecânicas de gamificação para manter o usuário engajado e consistente.",
-    "Jogos, jogos, Jogo, jogo, Games, games, Game, game,": "O Magman é um jogo de lógica espacial focado em responsiveness que desenvolvi utilizando JavaScript puro. Um ótimo desafio de lógica e renderização.",
-    "Mais projetos, mais projetos": "A Clean City é uma plataforma que idealizei para soluções de gerenciamento urbano, focando em como a tecnologia pode otimizar a organização e a sustentabilidade de ambientes municipais.",
-    "claquette": "O Claquette é um aplicativo focado no consumo de trailers de filmes, séries e animes. Foi projetado com atenção cirúrgica à acessibilidade e à eliminação da fadiga de decisão do usuário.",
-    "simuladores": "Tenho grande experiência construindo simuladores interativos e educacionais, principalmente em Python, cobrindo tópicos que vão de lógica algorítmica a simulações físicas do sistema solar.",
-    "uup": "Sou a mente por trás da UUP Software Solutions, iniciativa onde atuo no design de interfaces, arquitetura de sistemas e implantação de sites institucionais modernos.",
+    // --- EXPERIÊNCIA, LIDERANÇA & SOFT SKILLS ---
+    {
+        id: "experiencia_unopar",
+        peso: 3,
+        palavrasChave: [
+            "experiencia", "trabalho", "unopar", "suporte", "cx", "cs",
+            "atendimento", "prisma", "sla", "brachile", "cliente"
+        ],
+        resposta: "Além de liderar a **UUP Software Solutions**, atuo na linha de frente comercial, CX e Suporte Técnico na **UNOPAR** (gestão de SLAs no sistema Prisma, escuta ativa e retenção) e liderei o Product Discovery e rituais Scrum como PO & UX Lead na **Brachile**. Isso me dá visão real do usuário antes mesmo de escrever a primeira linha de código."
+    },
+    {
+        id: "lideranca_persuasao",
+        peso: 3,
+        palavrasChave: [
+            "lideranca", "lider", "equipe", "equipes", "comandar", "gestao",
+            "po", "pm", "product owner", "product manager", "scrum", "kanban",
+            "persuasao", "negociacao", "vender", "imprevistos", "dificuldades"
+        ],
+        resposta: "Tenho perfil de liderança colaborativa e alta adaptabilidade sob pressão. Minha bagagem em **Gerenciamento de Projetos (Google)**, vendas consultivas e atendimento me permite comandar equipes multidisciplinares, negociar escopo com clareza, contornar imprevistos técnicos e manter o foco rigoroso no MVP."
+    },
+    {
+        id: "pontos_negativos",
+        peso: 3,
+        palavrasChave: ["negativo", "negativos", "defeito", "defeitos", "fraqueza", "melhorar"],
+        resposta: "Como tenho perfil muito inventivo de Product Builder, minha mente às vezes gera ideias demais de uma vez. Contorno isso aplicando disciplina rígida de priorização (**MoSCoW e RICE**), Kanban e definição clara de critérios de aceite para entregar o essencial primeiro."
+    },
 
-    // Stack Técnica (Skills)
-    "skills": "Tenho conhecimentos em HTML, CSS, JavaScript, Python, C, R, UX Design e Gestão de Projetos.",
-    "habilidades": "Minhas habilidades combinam código e design: desenvolvimento com Python e JS, processos rigorosos de UX/UI, gerência de escopo com metodologias ágeis e arquitetura de sistemas.",
-    "tecnologias": "Minha caixa de ferramentas inclui HTML5, CSS3, JavaScript (ES6+), Python (Pandas/Data Science), além de ferramentas de prototipagem como o Figma.",
-    "linguagens": "Em termos de linguagens de programação, navego muito bem por Python, JavaScript, Java, PHP e possuo excelente familiaridade de base com C e R.",
-    "python": "Python é uma das minhas grandes paixões. Uso para automações, desenvolvimento de simuladores, análise de dados com R/Pandas e lógica de back-end.",
-    "javascript": "Uso JavaScript para dar vida e interatividade às interfaces front-end, manipulação dinâmica do DOM, consumo de APIs e lógica de jogos de navegador (como o Magman).",
-    "figma": "O Figma é o meu braço direito para UX/UI. Uso para mapeamento de jornadas de usuários, wireframes de alta fidelidade e protótipos interativos testáveis.",
+    // --- STACK TÉCNICA, UX, DADOS & ARTIGO ---
+    {
+        id: "stack_tecnica",
+        peso: 2,
+        palavrasChave: [
+            "skill", "skills", "habilidade", "habilidades", "tecnologia", "tecnologias",
+            "stack", "linguagem", "linguagens", "programacao", "codigo", "front", "back", "full stack"
+        ],
+        resposta: "Minha stack combina produto, design e código: **Next.js, React.js, TypeScript, JavaScript, Node.js, Python, Dart, PHP, Java e SQL (PostgreSQL, MySQL, Supabase, Firebase)**, além de **Docker, Git/GitHub, n8n, Figma, Jira** e análise de dados com **R**."
+    },
+    {
+        id: "ux_design",
+        peso: 3,
+        palavrasChave: [
+            "ux", "ui", "design", "figma", "acessibilidade", "wcag",
+            "ux writing", "microcopy", "seo", "usabilidade", "prototipo"
+        ],
+        resposta: "Sou certificado em **Google UX Design**. Projeto interfaces centradas no usuário no **Figma**, aplico **Design Thinking, Arquitetura da Informação, UX Writing orientado à conversão, SEO** e diretrizes de acessibilidade (**WCAG**), eliminando fricções e *dark patterns*."
+    },
+    {
+        id: "arquitetura_artigo",
+        peso: 3,
+        palavrasChave: [
+            "arquitetura", "artigo", "pesquisa", "low-code", "low code",
+            "iso", "25010", "qualidade", "publicacao", "cientifico"
+        ],
+        resposta: "Sou autor do estudo científico *'A Importância da Visão Arquitetural na Programação Low-Code'*, onde analiso qualidade sistêmica pela norma **ISO/IEC 25010**, o **Modelo 4+1 de Kruchten**, **Complexidade Ciclomática de McCabe** e os riscos de dívida técnica gerada sem governança em plataformas visuais e IA."
+    },
 
-    // Filosofia de Trabalho e Soft Skills
-    "ux": "Eu estou em constante processo de aperfeiçoamento no refinamento dos meus processos criativos. Meus conhecimentos de UX, sobretudo relacionados à priorização do usuário, me ajudaram a entender melhor como construir produtos, como projetá-los e como dar vida às minhas ideias.",
-    "design": "Design para mim é função, não apenas estética. Minha abordagem de design foca em usabilidade, acessibilidade e na jornada que o usuário faz dentro da aplicação.",
-    "habilidades sociais": "Acho que seria difícil dizer quais habilidades sociais eu não tenho, pois penso que se somos seres sociais, devemos ser exímios em nos relacionar. Eu vivo esta filosofia.",
-    "pontos fortes": "Minhas principais habilidades sociais são assustadoras! Sou um líder nato, extremamente organizado, muito hábil em resolver conflitos, gerenciar o tempo e motivar meus companheiros de equipe.",
-    "liderança": "Sou um líder focado em colaboração e motivação mútua. Acredito que a melhor liderança é aquela que remove barreiras e dá autonomia técnica para a equipe brilhar.",
-    "pontos negativos": "Acredito que um dos meus pontos negativos é a falta de uma longa experiência prévia dentro de ambientes corporativos tradicionais e, às vezes, eu posso me superestimar um pouco devido ao meu entusiasmo criativo. Mas estou sempre calibrando isso através de feedbacks.",
-    "defeitos": "Às vezes minha mente criativa quer abraçar muitas ideias de uma vez. Preciso me policiar usando frameworks de gerenciamento (como Kanban) para manter o foco rígido no MVP e no escopo inicial.",
-    "vibe coding": "Opero muito bem na filosofia de Vibe Coding! Utilizo agentes de IA e ferramentas de automação para acelerar o boilerplate e focar na arquitetura e na experiência do produto.",
-    "extensão": "Tenho forte engajamento social. Já organizei oficinas técnicas voluntárias para alunos do ensino médio de escolas públicas (como o CIEP 271), ensinando design de interfaces e front-end.",
+    // --- FORMAÇÃO, CERTIFICAÇÕES & PLANOS ---
+    {
+        id: "formacao",
+        peso: 3,
+        palavrasChave: [
+            "formacao", "faculdade", "graduacao", "engenharia", "estudo",
+            "estudos", "unopar", "periodo", "certificacao", "certificacoes", "google", "coursera"
+        ],
+        resposta: "Estou no **6º período de Engenharia de Software na UNOPAR** (conclusão em 2027) e possuo três certificações profissionais oficiais do **Google**: **UX Design**, **Project Management** e **Data Analytics**, além de especialização em Python pela University of Michigan."
+    },
+    {
+        id: "futuro_pos",
+        peso: 3,
+        palavrasChave: ["futuro", "planos", "ambicao", "pos", "pos-graduacao", "especializacao"],
+        resposta: "Assim que concluir a graduação em Engenharia de Software, meu próximo passo acadêmico é iniciar a **Pós-Graduação em Arquitetura de Software com Inteligência Artificial**, aprofundando System Design, nuvem e sistemas distribuídos de alta escala."
+    },
+    {
+        id: "extensao",
+        peso: 3,
+        palavrasChave: ["extensao", "workshop", "ciep", "mentor", "ensino", "voluntario", "palestra"],
+        resposta: "Tenho forte atuação em educação tecnológica: planejei e ministrei oficinas práticas de **UX Design, Wireframing, Front-End e Letramento Digital com IA** para estudantes do ensino médio no **CIEP 271 José Bonifácio Tassara**."
+    },
 
-    // Vida Pessoal e Interesses (Casual)
-    "hobbies": "Gosto de ler, escrever, jogos eletrônicos e futebol (jogar e assistir).",
-    "interesses": "Meus interesses giram em torno de alta tecnologia, xadrez competitivo, astrofísica, escrita de ficção e o estudo contínuo de design de comportamento.",
-    "xadrez": "Sou um grande entusiasta de xadrez! Adoro analisar aberturas e táticas. Inclusive, disputo torneios online no Chess.com constantemente no bracket competitivo.",
-    "futebol": "Sou torcedor do Manchester United! Adoro acompanhar os jogos da Premier League e também bater uma bola com os amigos sempre que possível.",
-    "animes": "Sou fã de animes que desafiam a lógica ou têm grandes narrativas, como Re:Zero, Dragon Ball e outras grandes produções de fantasia e ficção.",
-    "livro": "Além de programar, sou autor! Estou escrevendo um livro de ficção científica chamado TERRASER. Adoro construir mundos e conceitos futuristas através da escrita.",
-    "inglês": "Estudo inglês já há algum tempo, pode-se dizer que leio, escrevo e entendo perfeitamente documentações e palestras. Segundo o Duolingo, sou nível INTERMEDIÁRIO!",
-    "família": "Sou casado e pai orgulhoso! Minha esposa se chama Thayná Martins Ribeiro e temos uma linda filha chamada Julia. Eles são a base de tudo o que eu construo.",
-    "casado": "Sim, sou casado com a Thayná! Construímos uma parceria incrível e ela super apoia minha jornada na Engenharia de Software.",
-    "Sálario": "Estou aberto a negociação, mas eu tenho como preferêcnia um salário base de Junior na área",
-    "PJ": "Eu aceito teanquilo trabalhar de PJ, minha pretenção salarial é a mesma da pretenção de CLT, mas com benefícios e impostos por minha conta, por isso sempre cobro R$ 300 a mais para cobrir estes custos. Estou aberto a negociação.",
-    // Profissional, Contato e Propostas
-    "contato": "Você pode me contatar em titojneto@gmail.com ou pelos links do LinkedIn e GitHub que deixei fixados aqui no rodapé da página.",
-    "email": "Meu e-mail direto é titojneto@gmail.com. Fique à vontade para me enviar propostas, feedbacks ou agendar um café técnico!",
-    "salário": "Como tenho família (esposa e filha), busco uma remuneração justa e condizente com a realidade de mercado para o escopo da vaga. Porém, coloco a oportunidade de aprendizado e o plano de carreira na mesa e estou aberto a negociações.",
-    "remuneração": "Acredito em um valor justo baseado no mercado atual, avaliando o nível do desafio técnico e o impacto do projeto. Falemos de números assim que eu te mostrar o valor que posso agregar ao time!",
-    "ambição": "Eu acredito que tenho muito a oferecer. Sou uma pessoa altamente criativa em busca de oportunidades de fazer história em projetos que resolvam dores reais das pessoas.",
-    "ajuda": "Você pode me perguntar sobre 'projetos' (como a minha Plataforma StartUUP), minha 'formação' acadêmica, minhas 'skills' em UX e programação, meus 'hobbies' (como xadrez e livros) ou formas de 'contato'.",
-    "Material, Equipamentos, computador, Internet": "Não se preocupe com isso. Tenho uma boa internet, um bom PC, e uma boa infraestrutura de trabalho",
-    // Fallback padrão
-    "default": "Que pergunta interessante! Meu banco de dados não tem uma resposta exata para isso, mas tente me perguntar sobre minha formação em Engenharia de Software, meus projetos (como o Over Power) ou minhas habilidades em UX Design!"
-};
+    // --- CONTRATAÇÃO, SALÁRIO, INFRA & CONTATO ---
+    {
+        id: "salario_pj",
+        peso: 4,
+        palavrasChave: [
+            "salario", "pretensao", "remuneracao", "valor", "quanto cobra",
+            "pj", "clt", "contrato", "negociacao", "vaga", "oportunidade"
+        ],
+        resposta: "Estou aberto a oportunidades **CLT ou PJ** (remoto ou híbrido). Para modelos PJ, considero o valor base equivalente ao escopo da posição acrescido de uma margem para cobertura de impostos e encargos. Gosto de avaliar o desafio técnico e o impacto do projeto para chegarmos a um acordo justo para ambos os lados."
+    },
+    {
+        id: "infraestrutura",
+        peso: 3,
+        palavrasChave: ["material", "equipamento", "equipamentos", "computador", "pc", "internet", "remoto", "home office"],
+        resposta: "Tenho estrutura completa e estável para trabalho remoto: ambiente de desenvolvimento configurado (Windows e Linux), conexão de internet de alta velocidade e total autonomia para reuniões e entregas ágeis."
+    },
+    {
+        id: "contato",
+        peso: 3,
+        palavrasChave: [
+            "contato", "email", "e-mail", "telefone", "whatsapp", "linkedin",
+            "github", "falar", "chamar", "entrevista", "reuniao"
+        ],
+        resposta: "Você pode falar diretamente comigo pelo e-mail **magnetotito@gmail.com** (ou **titojneto@gmail.com**), WhatsApp **(+55) 22 99229-6380**, ou acessar meu **LinkedIn** (`/in/juraci-tito-neto`) e **GitHub** (`@Magneto1000`) nos links da página!"
+    },
 
-// 2. MECANISMO DE BUSCA
-function buscarRespostaIA(textoUsuario) {
-    const texto = textoUsuario.toLowerCase().trim();
+    // --- IDENTIDADE PESSOAL & INTERESSES ---
+    {
+        id: "identidade",
+        peso: 2,
+        palavrasChave: ["nome", "sobrenome", "apelido", "tito", "neto", "juraci", "idade", "nascimento", "anos"],
+        resposta: "Meu nome completo é **Juraci Nunes Tito Neto**, mas no mercado e entre amigos sou conhecido como **Tito** ou **Tito Neto**. Tenho 34 anos (nascido em 27 de julho de 1992)."
+    },
+    {
+        id: "localizacao",
+        peso: 2,
+        palavrasChave: ["cidade", "onde mora", "localidade", "localizacao", "estado", "rio", "macabu"],
+        resposta: "Moro em **Conceição de Macabu – RJ**, de onde conduzo minhas operações remotas para clientes e projetos em qualquer lugar do Brasil ou do mundo."
+    },
+    {
+        id: "idiomas",
+        peso: 3,
+        palavrasChave: ["ingles", "idioma", "idiomas", "espanhol", "japones", "lingua"],
+        resposta: "Tenho **Inglês Avançado (técnico)** para leitura de documentações, escrita e comunicação em projetos, **Espanhol Intermediário** e conhecimentos básicos de **Japonês**."
+    },
+    {
+        id: "familia",
+        peso: 3,
+        palavrasChave: ["familia", "casado", "esposa", "filha", "thayna", "julia"],
+        resposta: "Sou casado com a **Thayná Martins Ribeiro** e pai orgulhoso da **Julia**. Minha família é a grande motivação por trás da minha dedicação e busca constante por evolução."
+    },
+    {
+        id: "hobbies",
+        peso: 2,
+        palavrasChave: [
+            "hobby", "hobbies", "interesse", "interesses", "xadrez", "futebol",
+            "manchester", "anime", "animes", "livro", "terraser", "ficcao", "lazer"
+        ],
+        resposta: "Fora do código, sou entusiasta de **xadrez competitivo** (Chess.com), torcedor do **Manchester United**, fã de animes com boas tramas (como *Re:Zero* e *A Couple of Cuckoos*) e autor do livro de ficção científica **TERRASER**."
+    },
 
-    for (let chave in bancoDeRespostas) {
-        const palavrasChave = chave.split(',').map(p => p.trim().toLowerCase());
-        for (let i = 0; i < palavrasChave.length; i++) {
-            if (palavrasChave[i] !== "" && texto.includes(palavrasChave[i])) {
-                return bancoDeRespostas[chave];
-            }
-        }
+    // --- SAUDAÇÃO & AJUDA (PESO MENOR PARA NÃO ATROPELAR PERGUNTAS REAIS) ---
+    {
+        id: "saudacao",
+        peso: 1,
+        palavrasChave: ["oi", "ola", "bom dia", "boa tarde", "boa noite", "e ai", "tudo bem", "opa"],
+        resposta: "Olá! Tudo ótimo por aqui. Eu sou a IA do **Tito Neto** (Product Builder & AI Full-Stack Engineer). Você pode me perguntar sobre os **produtos em produção** (como *StartUUP* e *xrles.ia*), **stack técnica**, **liderança e negócios**, **formação** ou **contato**!"
+    },
+    {
+        id: "ajuda",
+        peso: 1,
+        palavrasChave: ["ajuda", "opcoes", "menu", "o que perguntar", "comandos"],
+        resposta: "Experimente perguntar sobre: **'produtos em produção'**, **'stack técnica e IA'**, **'experiência comercial e liderança'**, **'formação e certificações Google'**, **'pretensão PJ/CLT'** ou **'contato'**!"
     }
-    return bancoDeRespostas["default"];
+];
+
+const RESPOSTA_FALLBACK = "Boa pergunta! Ainda não tenho uma resposta específica cadastrada para esse ponto exato, mas posso te contar sobre o perfil **Product Builder** do Tito, seus sistemas em produção (**StartUUP**, **xrles.ia**, **Indagas Ltda.**), sua stack com **Next.js, TypeScript e IA**, ou formas de **contato**. O que gostaria de explorar?";
+
+// 2. UTILITÁRIOS DE NORMALIZAÇÃO E SEGURANÇA
+function normalizarTexto(str) {
+    return str
+        .toLowerCase()
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "") // Remove acentos
+        .replace(/[^\w\s-]/g, " ")        // Remove pontuação
+        .replace(/\s+/g, " ")
+        .trim();
 }
 
-// 3. CONTROLADOR VISUAL E EVENTOS
+function escaparHTML(str) {
+    const div = document.createElement("div");
+    div.textContent = str;
+    return div.innerHTML;
+}
+
+function formatarMarkdownSimples(texto) {
+    return texto
+        .replace(/\*\*(.*?)\*\*/g, '<strong class="text-white font-semibold">$1</strong>')
+        .replace(/\*(.*?)\*/g, '<em class="text-zinc-300">$1</em>');
+}
+
+// 3. MECANISMO DE BUSCA POR PONTUAÇÃO DE RELEVÂNCIA
+function buscarRespostaIA(textoUsuario) {
+    const textoLimpo = normalizarTexto(textoUsuario);
+    if (!textoLimpo) return RESPOSTA_FALLBACK;
+
+    const palavrasUsuario = textoLimpo.split(" ");
+    let melhorIntent = null;
+    let maiorPontuacao = 0;
+
+    for (const item of baseDeConhecimento) {
+        let pontuacaoAtual = 0;
+
+        for (const termo of item.palavrasChave) {
+            const termoLimpo = normalizarTexto(termo);
+
+            // Verifica correspondência exata de palavra ou expressão composta
+            if (termoLimpo.includes(" ")) {
+                if (textoLimpo.includes(termoLimpo)) {
+                    pontuacaoAtual += item.peso * 2.5; // Bônus para expressão exata
+                }
+            } else {
+                // Match exato de token (evita que "ia" dê falso positivo dentro de "dia" ou "criativa")
+                if (palavrasUsuario.includes(termoLimpo)) {
+                    pontuacaoAtual += item.peso * 1.5;
+                } else if (termoLimpo.length >= 5 && textoLimpo.includes(termoLimpo)) {
+                    pontuacaoAtual += item.peso; // Match parcial seguro para palavras maiores
+                }
+            }
+        }
+
+        if (pontuacaoAtual > maiorPontuacao) {
+            maiorPontuacao = pontuacaoAtual;
+            melhorIntent = item;
+        }
+    }
+
+    return melhorIntent ? melhorIntent.resposta : RESPOSTA_FALLBACK;
+}
+
+// 4. CONTROLADOR VISUAL E EVENTOS
 window.toggleChat = function() {
     const win = document.getElementById('chat-window');
     if (!win) return;
-    
+
     const estaFechado = win.classList.contains('opacity-0');
     if (estaFechado) {
-        win.classList.remove('opacity-0', 'pointer-events-none', 'scale-90');
+        win.classList.remove('opacity-0', 'pointer-events-none', 'scale-95', 'scale-90');
         win.classList.add('opacity-100', 'pointer-events-auto', 'scale-100');
         setTimeout(() => {
             const input = document.getElementById('chat-input');
             if (input) input.focus();
         }, 150);
     } else {
-        win.classList.add('opacity-0', 'pointer-events-none', 'scale-90');
+        win.classList.add('opacity-0', 'pointer-events-none', 'scale-95');
         win.classList.remove('opacity-100', 'pointer-events-auto', 'scale-100');
     }
 };
-
 window.enviarPromptRapido = function(texto) {
     const input = document.getElementById('chat-input');
     if (input) {
@@ -129,12 +327,12 @@ window.enviarMensagem = function(e) {
     const texto = input.value.trim();
     if (!texto) return;
 
-    // 1. Mensagem do Usuário
+    // 1. Mensagem do Usuário (sanitizada contra XSS)
     const userMsg = document.createElement('div');
     userMsg.className = "flex justify-end";
     userMsg.innerHTML = `
         <div class="bg-zinc-800 text-white border border-white/10 px-3.5 py-2.5 rounded-2xl rounded-tr-sm max-w-[85%] leading-relaxed shadow-sm">
-            ${texto}
+            ${escaparHTML(texto)}
         </div>
     `;
     container.appendChild(userMsg);
@@ -149,16 +347,17 @@ window.enviarMensagem = function(e) {
             <i class="fa-solid fa-robot text-[11px] text-zinc-300"></i>
         </div>
         <div class="bg-white/5 border border-white/10 px-3 py-2 rounded-2xl rounded-tl-sm text-zinc-400 italic">
-            Digitando...
+            Analisando...
         </div>
     `;
     container.appendChild(digitando);
     container.scrollTop = container.scrollHeight;
 
-    // 3. Resposta da IA com pequeno delay natural
+    // 3. Resposta da IA com formatação rica
     setTimeout(() => {
         container.removeChild(digitando);
-        const resposta = buscarRespostaIA(texto);
+        const respostaBruta = buscarRespostaIA(texto);
+        const respostaFormatada = formatarMarkdownSimples(respostaBruta);
 
         const aiMsg = document.createElement('div');
         aiMsg.className = "flex items-start gap-2.5";
@@ -167,10 +366,10 @@ window.enviarMensagem = function(e) {
                 <i class="fa-solid fa-robot text-[11px] text-zinc-300"></i>
             </div>
             <div class="bg-white/5 border border-white/10 p-3 rounded-2xl rounded-tl-sm text-zinc-200 leading-relaxed max-w-[85%]">
-                ${resposta}
+                ${respostaFormatada}
             </div>
         `;
         container.appendChild(aiMsg);
         container.scrollTop = container.scrollHeight;
-    }, 450);
+    }, 420);
 };
