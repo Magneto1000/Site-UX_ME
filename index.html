@@ -168,27 +168,33 @@
             </div>-->
         </div>
         
-       
-         <div id="service-content" class="absolute inset-y-0 left-0 flex flex-col justify-center px-4 sm:px-10 md:px-16 lg:pl-64 xl:pl-72 w-full max-w-full overflow-x-hidden transition-all duration-700 opacity-0 translate-y-8 pointer-events-none pb-20 lg:pb-0">
+       <!-- 2. SERVICE CONTENT (CALIBRADO PARA NÃO EXTRAPOLAR NO PC NEM NO MOBILE) -->
+<div id="service-content" class="fixed inset-0 flex items-center justify-start px-4 sm:px-8 md:px-12 lg:pl-64 xl:pl-72 lg:pr-24 transition-all duration-700 opacity-0 translate-y-8 pointer-events-none z-20">
     
-    <!-- Cartão com largura travada na tela mobile (max-w-full) e padding menor no celular (p-4) -->
-    <div class="w-full max-w-full sm:max-w-xl bg-neutral-950/80 backdrop-blur-2xl border border-white/15 rounded-2xl sm:rounded-3xl p-4 sm:p-8 shadow-2xl pointer-events-auto">
+    <!-- Cartão Translúcido Fosco Compacto -->
+    <div class="w-full max-w-[calc(100vw-2rem)] sm:max-w-lg lg:max-w-xl max-h-[82vh] overflow-y-auto custom-scrollbar bg-neutral-950/80 backdrop-blur-2xl border border-white/15 rounded-2xl sm:rounded-3xl p-5 sm:p-6 md:p-7 shadow-[0_20px_60px_rgba(0,0,0,0.9)] pointer-events-auto">
         
-        <button onclick="window.resetToHero(); document.getElementById('dropdown-popout-container').classList.add('hidden'); if(document.getElementById('dropdown-video-container')) document.getElementById('dropdown-video-container').classList.add('hidden');" class="mb-3 sm:mb-4 w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-white/10 hover:bg-white/20 active:scale-90 border border-white/20 flex items-center justify-center text-white backdrop-blur-md transition-all shadow-md">
-            <i class="fa-solid fa-arrow-left text-xs"></i>
-        </button>
+        <div class="flex items-center justify-between gap-3 mb-3 sm:mb-4">
+            <button onclick="window.resetToHero(); if(document.getElementById('dropdown-popout-container')) document.getElementById('dropdown-popout-container').classList.add('hidden'); if(document.getElementById('dropdown-video-container')) document.getElementById('dropdown-video-container').classList.add('hidden');" 
+                    aria-label="Voltar ao início"
+                    class="w-9 h-9 rounded-xl bg-white/10 hover:bg-white/20 active:scale-90 border border-white/20 flex items-center justify-center text-white backdrop-blur-md transition-all shadow-md shrink-0">
+                <i class="fa-solid fa-arrow-left text-xs"></i>
+            </button>
+
+            <span class="text-zinc-300 font-black uppercase tracking-[0.2em] text-[9px] sm:text-[10px] px-2.5 py-1 rounded-full bg-white/5 border border-white/10">
+                Detalhe Técnico
+            </span>
+        </div>
         
-        <span class="text-zinc-400 font-black uppercase tracking-[0.2em] text-[10px] block mb-1.5">Detalhe Técnico</span>
+        <h2 id="service-title" class="text-xl sm:text-2xl md:text-3xl lg:text-4xl font-black text-white uppercase tracking-tight leading-[1.15] break-words [overflow-wrap:anywhere] drop-shadow-md mb-2.5 sm:mb-3"></h2>
         
-        <!-- Fonte fluida com clamp() + break-words para nunca vazar da borda -->
-        <h2 id="service-title" class="text-[clamp(1.25rem,5.5vw,2.75rem)] font-black text-white uppercase tracking-tight leading-[1.15] break-words [overflow-wrap:anywhere] drop-shadow-md mb-2 sm:mb-3"></h2>
+        <p id="service-desc" class="text-zinc-100 text-xs sm:text-sm leading-relaxed font-normal mb-5 break-words"></p>
         
-        <p id="service-desc" class="text-zinc-100 text-xs sm:text-sm md:text-base leading-relaxed font-normal mb-5 sm:mb-6 break-words"></p>
-        
-        <div class="flex flex-wrap gap-3 w-full items-center">
-            <a id="service-cta" href="#" target="_blank" class="inline-flex items-center justify-center gap-2.5 px-5 py-3 bg-zinc-800 hover:bg-zinc-700 active:scale-95 border border-white/20 text-white text-[11px] font-black uppercase tracking-widest rounded-xl transition-all shadow-md w-max max-w-full">
+        <div class="flex flex-wrap gap-3 w-full items-center pt-3 border-t border-white/10">
+            <a id="service-cta" href="#" target="_blank" class="inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-white text-neutral-950 hover:bg-zinc-200 active:scale-95 text-[10px] sm:text-[11px] font-black uppercase tracking-widest rounded-xl transition-all shadow-md w-max">
                 Ver mais! <i class="fa-solid fa-chevron-right text-[10px]"></i>
             </a>
+        
            <!--     
                 <div id="dropdown-popout-container" class="hidden relative inline-block text-left pointer-events-auto">
                     <button onclick="const menu = document.getElementById('dropdown-menu-box'); menu.classList.toggle('scale-100'); menu.classList.toggle('opacity-100'); menu.classList.toggle('pointer-events-auto');" 
