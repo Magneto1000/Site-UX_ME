@@ -1,687 +1,1184 @@
 <!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="pt-BR" class="scroll-smooth">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Juraci Tito Neto | Software Architect & UX Designer</title>
+    <title>Juraci Tito Neto | Product Builder • AI & Full-Stack Engineer</title>
+    
+    <!-- 1. MOTORES (React & Babel) -->
+    <script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    
+    <!-- 2. DESIGN (Tailwind CSS & Google Fonts) -->
     <script src="https://cdn.tailwindcss.com"></script>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link rel="stylesheet" href="css/css.css">
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,400&family=Inter:wght@300;400;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+    
+    <!-- 3. ÍCONES (Lucide) -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <!-- 4. BANCO DE DADOS EXTERNO DO CHAT -->
+    <script src="js/chat.js"></script>
+
+    <style>
+        body { font-family: 'Inter', sans-serif; scroll-behavior: smooth; }
+        h1, h2, h3, .font-serif { font-family: 'Playfair Display', serif; }
+        .font-mono { font-family: 'JetBrains Mono', monospace; }
+        
+        .hero-side { 
+            transition: all 0.8s cubic-bezier(0.23, 1, 0.32, 1); 
+        }
+        
+        .glass {
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.35);
+        }
+
+        .glass-dark {
+            background: rgba(9, 9, 11, 0.86);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+        }
+
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: #09090b; }
+        ::-webkit-scrollbar-thumb { background: #10b981; border-radius: 10px; }
+    </style>
 </head>
-<body class="bg-neutral-950 text-white overflow-hidden h-screen w-screen flex font-sans antialiased select-none">
+<body class="bg-[#faf9f6] text-zinc-900 overflow-x-hidden">
 
- 
-    <div class="absolute inset-0 z-0 bg-neutral-950 overflow-hidden">
-        <div id="slider-container" class="absolute inset-0 transition-opacity duration-1000 bg-neutral-950">
-            <div id="slide-1" class="absolute inset-0 bg-cover bg-center transition-all duration-[8000ms] opacity-100 scale-100 grayscale contrast-125" style="background-image: url('/midias/imagem-perfil.jpeg');"></div>
-            <div id="slide-2" class="absolute inset-0 bg-cover bg-center transition-all duration-[8000ms] opacity-0 scale-105 grayscale contrast-125" style="background-image: url('midias/imagem-perfil.jpeg');"></div>
-            <div id="slide-3" class="absolute inset-0 bg-cover bg-center transition-all duration-[8000ms] opacity-0 scale-105 grayscale contrast-125" style="background-image: url('midias/imagem-perfil.jpeg');"></div>
-        </div>
-        
-        <div id="service-bg" class="absolute inset-0 bg-cover bg-center transition-all duration-1000 opacity-0 scale-105 grayscale contrast-125" style="background-image: url('');"></div>
+    <div id="root"></div>
 
-        <div class="absolute inset-0 bg-gradient-to-r from-neutral-950/95 md:from-neutral-950/90 via-neutral-950/70 md:via-neutral-950/40 to-transparent"></div>
-        <div class="absolute inset-0 bg-gradient-to-t from-neutral-950 via-transparent to-transparent opacity-90 md:opacity-80"></div>
-    </div>
+    <script type="text/babel">
+        const { useState, useEffect, useRef } = React;
 
- 
-    <header class="absolute top-0 left-0 w-full p-4 sm:p-6 md:p-10 flex justify-between items-start z-40 pointer-events-none">
-        <button onclick="window.toggleMobileMenu(true)" 
-                class="lg:hidden w-11 h-11 bg-neutral-900/90 hover:bg-neutral-800 active:scale-95 backdrop-blur-md border border-white/20 text-white rounded-2xl flex items-center justify-center shadow-lg transition-all pointer-events-auto">
-            <i class="fa-solid fa-bars-staggered text-base"></i>
-        </button>
+        const Icon = ({ name, size = 22, className = "" }) => {
+            useEffect(() => {
+                if (window.lucide) window.lucide.createIcons();
+            });
+            return <i data-lucide={name} className={className} style={{ width: size, height: size }}></i>;
+        };
 
-        <div class="hidden lg:block w-12"></div>
+        // Ícones SVG dedicados para LinkedIn e GitHub (garante renderização em qualquer versão)
+        const LinkedInSVG = ({ size = 20 }) => (
+            <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.88 8.56a1.68 1.68 0 0 0 1.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 0 0-1.69 1.69c0 .93.76 1.68 1.69 1.68m1.39 9.94v-8.37H5.5v8.37h2.77z" />
+            </svg>
+        );
 
-        <div class="flex flex-col gap-2.5 pointer-events-auto">
-            <a href="https://web.whatsapp.com/send?phone=5522992296380&text=Ol%C3%A1!" target="_blank" rel="noopener noreferrer"
-               class="w-10 h-10 sm:w-11 sm:h-11 bg-zinc-800 hover:bg-zinc-700 active:scale-95 border border-white/10 rounded-2xl flex items-center justify-center animate-whatsapp text-white shadow-md transition-all">
-                <i class="fa-brands fa-whatsapp text-lg"></i>
-            </a>
-             
-            <a href="https://www.linkedin.com/in/jn-tito-neto-742385126" target="_blank" rel="noopener noreferrer"
-               class="w-10 h-10 sm:w-11 sm:h-11 bg-zinc-900 hover:bg-zinc-800 active:scale-95 border border-white/10 rounded-2xl flex items-center justify-center text-white shadow-md transition-all">
-                <i class="fa-brands fa-linkedin-in text-base"></i>
-            </a>
-             
-            <a href="https://github.com/Magneto1000" target="_blank" rel="noopener noreferrer"
-               class="w-10 h-10 sm:w-11 sm:h-11 bg-black hover:bg-zinc-900 active:scale-95 border border-white/10 rounded-2xl flex items-center justify-center text-white shadow-md transition-all">
-                <i class="fa-brands fa-github text-base"></i>
-            </a>
-             
-            <a href="https://www.tiktok.com/@printdevjtitoneto?_r=1&_t=ZS-9878EUloyrX" target="_blank" rel="noopener noreferrer"
-               class="w-10 h-10 sm:w-11 sm:h-11 bg-zinc-950 hover:bg-zinc-900 active:scale-95 border border-white/10 rounded-2xl flex items-center justify-center text-white shadow-md transition-all">
-                <i class="fa-brands fa-tiktok text-base"></i>
-            </a>
-        </div>
-    </header>
+        const GitHubSVG = ({ size = 20 }) => (
+            <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M12 2A10 10 0 0 0 2 12c0 4.42 2.87 8.17 6.84 9.5.5.08.66-.23.66-.5v-1.69c-2.77.6-3.36-1.34-3.36-1.34-.46-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.87 1.52 2.34 1.07 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.92 0-1.11.38-2 1.03-2.71-.1-.25-.45-1.29.1-2.64 0 0 .84-.27 2.75 1.02.79-.22 1.65-.33 2.5-.33.85 0 1.71.11 2.5.33 1.91-1.29 2.75-1.02 2.75-1.02.55 1.35.2 2.39.1 2.64.65.71 1.03 1.6 1.03 2.71 0 3.82-2.34 4.66-4.57 4.91.36.31.69.92.69 1.85V21c0 .27.16.59.67.5C19.14 20.16 22 16.42 22 12A10 10 0 0 0 12 2z" />
+            </svg>
+        );
 
-   
-    <div id="mobile-overlay" onclick="window.toggleMobileMenu(false)" class="fixed inset-0 bg-neutral-950/80 backdrop-blur-sm z-40 hidden opacity-0 cubic-transition lg:hidden"></div>
-    
-    <div id="mobile-drawer" class="fixed inset-y-0 left-0 w-[82%] max-w-xs bg-neutral-900/98 backdrop-blur-2xl z-50 transform -translate-x-full cubic-transition border-r border-white/10 flex flex-col p-5 sm:p-6 lg:hidden shadow-2xl">
-        <div class="flex justify-between items-center mb-5 pb-3 border-b border-white/10">
-            <span class="text-zinc-400 font-bold uppercase tracking-[0.2em] text-[18px]">Menu de Serviços</span>
-            <button onclick="window.toggleMobileMenu(false)" class="w-11 h-11 rounded-2xl bg-white/10 text-white flex items-center justify-center hover:bg-white/20 active:scale-90 transition-all">
-                <i class="fa-solid fa-xmark text-base"></i>
-            </button>
-        </div>
+        const FormattedMessage = ({ text }) => {
+            const parts = text.split(/(\*\*.*?\*\*|\*.*?\*)/g);
+            return (
+                <span>
+                    {parts.map((part, idx) => {
+                        if (part.startsWith('**') && part.endsWith('**')) {
+                            return <strong key={idx} className="font-bold text-white">{part.slice(2, -2)}</strong>;
+                        }
+                        if (part.startsWith('*') && part.endsWith('*')) {
+                            return <em key={idx} className="italic text-zinc-300">{part.slice(1, -1)}</em>;
+                        }
+                        return <React.Fragment key={idx}>{part}</React.Fragment>;
+                    })}
+                </span>
+            );
+        };
 
-        <nav class="flex-grow flex flex-col gap-2 overflow-y-auto custom-scrollbar pr-1">
-            <button onclick="window.selectService('product-management'); document.getElementById('dropdown-popout-container').classList.add('hidden'); if(document.getElementById('dropdown-video-container')) document.getElementById('dropdown-video-container').classList.add('hidden'); window.toggleMobileMenu(false);" class="mobile-nav-btn flex flex-col items-start gap-0.5 p-3.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/5 transition-all text-left">
-                 
-                <span class="text-white font-bold text-xs uppercase tracking-wider">Product Management (PO)</span>
-            </button>
-            <button onclick="window.selectService('ux-ui-design'); document.getElementById('dropdown-popout-container').classList.remove('hidden'); if(document.getElementById('dropdown-video-container')) document.getElementById('dropdown-video-container').classList.add('hidden'); window.toggleMobileMenu(false);" class="mobile-nav-btn flex flex-col items-start gap-0.5 p-3.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/5 transition-all text-left">
-                
-                <span class="text-white font-bold text-xs uppercase tracking-wider">UX / UI Design (Discovery)</span>
-            </button>
-            <button onclick="window.selectService('software-architecture'); document.getElementById('dropdown-popout-container').classList.add('hidden'); if(document.getElementById('dropdown-video-container')) document.getElementById('dropdown-video-container').classList.add('hidden'); window.toggleMobileMenu(false);" class="mobile-nav-btn flex flex-col items-start gap-0.5 p-3.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/5 transition-all text-left">
-                
-                <span class="text-white font-bold text-xs uppercase tracking-wider">Software Architecture (Dev)</span>
-            </button>
-            <button onclick="window.selectService('data-analytics'); document.getElementById('dropdown-popout-container').classList.add('hidden'); if(document.getElementById('dropdown-video-container')) document.getElementById('dropdown-video-container').classList.remove('hidden'); window.toggleMobileMenu(false);" class="mobile-nav-btn flex flex-col items-start gap-0.5 p-3.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/5 transition-all text-left">
-                 
-                <span class="text-white font-bold text-xs uppercase tracking-wider">User Support & Success</span>
-            </button>
-            <button onclick="window.selectService('labs-workshops'); document.getElementById('dropdown-popout-container').classList.add('hidden'); if(document.getElementById('dropdown-video-container')) document.getElementById('dropdown-video-container').classList.add('hidden'); window.toggleMobileMenu(false);" class="mobile-nav-btn flex flex-col items-start gap-0.5 p-3.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/5 transition-all text-left">
-              
-                <span class="text-white font-bold text-xs uppercase tracking-wider">Labs, Games & Workshops</span>
-            </button>
-        </nav>
+        const deveExibirWhatsapp = (perguntaUsuario, respostaIA) => {
+            const combinado = `${perguntaUsuario} ${respostaIA}`
+                .toLowerCase()
+                .normalize("NFD")
+                .replace(/[\u0300-\u036f]/g, "");
 
-        <div class="mt-4 pt-3 border-t border-white/10 flex flex-col gap-2.5">
-            <button onclick="window.toggleHub(true)" class="w-full bg-zinc-800/70 hover:bg-zinc-700 active:scale-95 border border-white/15 p-3.5 rounded-xl transition-all text-center flex items-center justify-center gap-2.5 shadow-md">
-                <i class="fa-solid fa-map-location-dot text-zinc-300 text-sm"></i>
-                <span class="text-white font-bold text-xs uppercase tracking-wider">Skills e Certificados</span>
-            </button>
-            <!--<div class="text-[10px] text-zinc-500 font-bold uppercase tracking-widest text-center">
-                Architected by <a href="https://uup-site.vercel.app/" target="_blank" class="text-zinc-300 hover:text-white transition-colors">UUP SOFTWARE</a>
-            </div>-->
-        </div>
-    </div>
-    
-   
-    <main class="absolute inset-y-0 left-0 w-full lg:w-[65%] xl:w-[60%] flex flex-col justify-center px-6 sm:px-10 md:px-16 lg:pl-64 xl:pl-72 z-20 pointer-events-none pb-20 lg:pb-0">
-        
-     
-        <div id="hero-content" class="h-full w-full relative flex flex-col justify-center transition-all duration-700 opacity-100 translate-y-0 pointer-events-auto">
-            <div>
-                <!-- <div class="flex items-center gap-2 mb-2 sm:mb-3">
-                    <span class="text-zinc-400 font-bold uppercase tracking-wider text-[9px] sm:text-xs leading-relaxed max-w-md">
-                        <ul class="text-zinc-400 font-bold uppercase tracking-wider md:tracking-[0.2em] text-[13px] sm:text-[15px] leading-tight list-disc list-inside space-y-0.5 max-w-md">
-                            <li>Technical Support Specialist</li>
-                            <li>Customer Experience (Experiência do Cliente)</li>
-                            <li>Product Owner</li>
-                            <li>Technical Product Manager</li>
-                            <li>UX/UI Management</li>
-                            <li>Estudante de Engenharia de Software</li>
-                        </ul>
-                    </span>
-                </div> -->
-                
-                <h1 class="text-5xl sm:text-6xl md:text-7xl lg:text-8xl font-extrabold uppercase tracking-tight leading-[0.92] drop-shadow-2xl">
-                    <span  class="bg-clip-text text-transparent bg-gradient-to-r from-white via-zinc-300 to-zinc-500">JNT</span><br>
-                    <span class="bg-clip-text text-transparent bg-gradient-to-r from-white via-zinc-300 to-zinc-500">
-                    Neto
-                    </span>
-                </h1>
-                
-               <div class="relative inline-block mt-4 sm:mt-5 group pointer-events-auto cursor-help">
-                    <p onclick="const pop = document.getElementById('hooker-popover'); pop.classList.toggle('opacity-0'); pop.classList.toggle('pointer-events-none'); pop.classList.toggle('translate-y-2');" 
-                       class="text-zinc-300 text-xs sm:text-sm md:text-base max-w-sm md:max-w-lg leading-relaxed font-light hover:text-white transition-colors">
-                        "Product Builder"
-                    </p>
-                
-                    <!--<div id="hooker-popover" 
-                         style="box-shadow: 0 25px 50px -12px rgba(0,0,0,0.95), 0 0 30px 0 rgba(255,255,255,0.05);"
-                         class="absolute left-0 md:left-1/2 bottom-full mb-3 w-[84vw] sm:w-80 md:-translate-x-1/2 bg-neutral-900/98 backdrop-blur-2xl border border-white/15 rounded-2xl p-4 transition-all duration-300 opacity-0 pointer-events-none translate-y-2 group-hover:opacity-100 group-hover:pointer-events-auto group-hover:translate-y-0 z-50 whitespace-normal text-left">
-                        
-                        <div class="flex items-center gap-2 mb-2 pb-1.5 border-b border-white/10">
-                            <i class="fa-solid fa-gavel text-zinc-300 text-xs"></i>
-                            <span class="text-[10px] text-zinc-300 font-black uppercase tracking-widest">Os 7 Princípios de David Hooker</span>
+            const gatilhos = [
+                "whatsapp", "contato", "email", "e-mail", "telefone", "falar",
+                "chamar", "orcamento", "proposta", "contratar", "vaga",
+                "entrevista", "reuniao", "salario", "pretensao", "pj", "clt",
+                "negociacao", "99229-6380", "ainda nao tenho uma resposta"
+            ];
+
+            return gatilhos.some((g) => combinado.includes(g));
+        };
+
+        const ProductBuilderPortfolio = () => {
+            const [activeSide, setActiveSide] = useState(null);
+            const [scrolled, setScrolled] = useState(false);
+            const [mobileMenu, setMobileMenu] = useState(false);
+            const [selectedPillar, setSelectedPillar] = useState(null);
+            const [activeModalItem, setActiveModalItem] = useState(null);
+
+            // Estados do Chat integrado ao chat.js
+            const [chatOpen, setChatOpen] = useState(false);
+            const [chatInput, setChatInput] = useState("");
+            const [isTyping, setIsTyping] = useState(false);
+            const [messages, setMessages] = useState([
+                {
+                    id: 1,
+                    sender: "ai",
+                    text: "Oi! Eu sou a IA do **Tito Neto**. Pergunte sobre os projetos em produção, arquitetura de software, experiência em CX/Suporte ou clique abaixo para falar direto no WhatsApp!",
+                    ctaWhatsapp: false
+                }
+            ]);
+
+            const messagesEndRef = useRef(null);
+            const inputRef = useRef(null);
+
+            const WHATSAPP_BASE = "https://wa.me/5522992296380?text=";
+            const CURRICULO_GERAL = "https://docs.google.com/document/d/1QZPqTm1xDz0Li2P7Nfx69XagEvKfRcFt/edit?usp=sharing&ouid=107472219722631581930&rtpof=true&sd=true";
+            const CURRICULO_CX = "https://drive.google.com/file/d/1KhrJfYsgVLhIm_nZ9qchzwoyQfKSw6cZ/view?usp=sharing";
+            const ARTIGO_PDF = "/midias/Artigo_Congresso_LowCode.docx.pdf";
+
+            const abrirWhatsapp = (mensagemPersonalizada = "Olá Tito! Vim pelo seu portfólio de Product Builder e gostaria de conversar.") => {
+                window.open(WHATSAPP_BASE + encodeURIComponent(mensagemPersonalizada), "_blank", "noopener,noreferrer");
+            };
+
+            useEffect(() => {
+                const handleScroll = () => setScrolled(window.scrollY > 80);
+                window.addEventListener('scroll', handleScroll);
+                return () => window.removeEventListener('scroll', handleScroll);
+            }, []);
+
+            useEffect(() => {
+                if (chatOpen) {
+                    messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
+                    setTimeout(() => inputRef.current?.focus(), 180);
+                }
+            }, [messages, isTyping, chatOpen]);
+
+            const handleSendMessage = (textoForcado = null) => {
+                const texto = (textoForcado !== null ? textoForcado : chatInput).trim();
+                if (!texto) return;
+
+                const userMsg = { id: Date.now(), sender: "user", text: texto };
+                setMessages((prev) => [...prev, userMsg]);
+                if (textoForcado === null) setChatInput("");
+                setIsTyping(true);
+
+                setTimeout(() => {
+                    const respostaDoChatJs = typeof window.buscarRespostaIA === "function"
+                        ? window.buscarRespostaIA(texto)
+                        : "Olá! Para falar diretamente com o Tito sobre projetos ou oportunidades, clique no botão do WhatsApp abaixo.";
+
+                    const mostrarBotaoWhatsapp = deveExibirWhatsapp(texto, respostaDoChatJs);
+
+                    const aiMsg = {
+                        id: Date.now() + 1,
+                        sender: "ai",
+                        text: respostaDoChatJs,
+                        ctaWhatsapp: mostrarBotaoWhatsapp,
+                        contextoUsuario: texto
+                    };
+                    setMessages((prev) => [...prev, aiMsg]);
+                    setIsTyping(false);
+                }, 400);
+            };
+
+            const scrollTo = (id) => {
+                const el = document.getElementById(id);
+                if (el) {
+                    const offset = 76;
+                    const bodyRect = document.body.getBoundingClientRect().top;
+                    const elementRect = el.getBoundingClientRect().top;
+                    window.scrollTo({
+                        top: elementRect - bodyRect - offset,
+                        behavior: 'smooth'
+                    });
+                    setMobileMenu(false);
+                }
+            };
+
+            // 1. PILARES DE ATUAÇÃO
+            const pillars = [
+                {
+                    title: "Product Management, Discovery & UX",
+                    tag: "01 • Estratégia & Design",
+                    icon: "compass",
+                    summary: "Scrum/Kanban, OKRs vs. KPIs, RICE, MoSCoW, Design Thinking, Figma, UX Writing e acessibilidade (WCAG) livre de dark patterns.",
+                    detail: "Inclui o case 'Sauce & Spoons' (Google Project Management — Project Charter, Matriz RACI, Gestão de Riscos), a operação 'Lanchonete Brachile' (redução de lead time) e o estudo de caso 'Claquette' (validação de usabilidade).",
+                    gallery: [
+                        { src: "/midias/project_management/inauguração_brachileno.jpg", label: "Operação Comercial Brachile" },
+                        { src: "/midias/project_ux/ux/estudo de caso claquette/wireframe_lofi.png", label: "Wireframes Lo-Fi Claquette" },
+                        { src: "/midias/project_ux/ux/estudo de caso claquette/diagrama de notas.jpg", label: "Diagrama de Afinidade UX" }
+                    ]
+                },
+                {
+                    title: "Software Architecture & AI Engineering",
+                    tag: "02 • Execução Técnica",
+                    icon: "cpu",
+                    summary: "Next.js, React, TypeScript, Node.js, Python, SQL (PostgreSQL/Supabase/SQLite), Clean Architecture, Hexagonal, EDA, CQRS e LLMs.",
+                    detail: "Desenvolvimento ponta a ponta com governança arquitetural (ISO/IEC 25010 e Modelo 4+1), evitando dívidas técnicas em fluxos visuais e IA generativa.",
+                    gallery: [
+                        { src: "/midias/project_codes/diagrams/Component Diagram1.jpg", label: "Arquitetura CityZem" },
+                        { src: "/midias/project_codes/diagrams/modelagem_der.png", label: "Modelagem DER Relacional" },
+                        { src: "/midias/project_codes/diagrams/navegation_map_startuup.png", label: "Arquitetura StartUUP" }
+                    ]
+                },
+                {
+                    title: "User Support & Customer Experience (CX)",
+                    tag: "03 • Operação & Retenção (+3 Anos)",
+                    icon: "headset",
+                    summary: "Atuação consolidada na rede Pitágoras • Anhanguera • Unopar com ITIL v4, SLA, FCR, CSAT/CES, onboarding e triagem técnica (RCA).",
+                    detail: "Transformo atritos operacionais e bugs relatados na linha de frente em User Stories estruturadas para o backlog de engenharia (Voice of Customer).",
+                    gallery: [
+                        { src: "/midias/suporte/suporte2.jpeg", label: "Sessões de Onboarding" },
+                        { src: "/midias/suporte/suporte3.jpeg", label: "Suporte Nível 1 & Triagem" },
+                        { src: "/midias/suporte/suporte1.jpeg", label: "Relatórios de Bugs & Métricas" }
+                    ]
+                }
+            ];
+
+            // 2. PRODUTOS EM PRODUÇÃO
+            const products = [
+                {
+                    name: "StartUUP",
+                    category: "SaaS • Fábrica de MVPs",
+                    stack: "Next.js • TypeScript • Prisma • Supabase",
+                    desc: "Ecossistema de orquestração algorítmica (Motor S.A.M.) para conectar fundadores, validar riscos e gerenciar equity dinâmico (Slicing Pie).",
+                    link: "https://startuup-plataforma.vercel.app",
+                    img: "/midias/startuup/StartUUP_plataform.png",
+                    highlights: [
+                        "Motor S.A.M. & Matchmaking: pareamento estrito cruzando Hard Skills, patentes (Classes E a S) e blindagem de Macro-Setor.",
+                        "Tensão e Guilhotina Algorítmica: sistema de Hit Points (HP) atrelado à entrega de Orbes dentro do prazo.",
+                        "Equity em Slicing Pie: ledger que calcula pontos de suor e converte em participação após o deploy (Shipped)."
+                    ],
+                    screens: [
+                        { src: "/midias/startuup/StartUUP_plataform.png", caption: "Plataforma StartUUP" },
+                        { src: "/midias/project_codes/diagrams/navegation_map_startuup.png", caption: "Mapa de Navegação & Arquitetura" }
+                    ]
+                },
+                {
+                    name: "Magman: Sicron 9",
+                    category: "Game Dev 2D • Canvas & Firebase",
+                    stack: "HTML5 Canvas • JS Modular • Firestore",
+                    desc: "Arcade espacial 2D a 60 FPS com 50 planetas procedurais, física de polaridade magnética, mineração de blocos e ranking online.",
+                    link: "https://magman-sicron9.vercel.app",
+                    img: "/midias/project_ux/ux/magman_capa.png",
+                    highlights: [
+                        "Motor Físico & Canvas 2D: loop a 60 FPS com repulsão dipolar no solo, terreno destrutível e feixe trator.",
+                        "Firebase Auth & Firestore: sincronização de mundos conquistados e placar global da Federação.",
+                        "Responsividade Total: HUD adaptativo em 100dvh para retrato e paisagem com controles touch."
+                    ],
+                    screens: [
+                        { src: "/midias/magman/login.jpeg", caption: "Login & Acesso" },
+                        { src: "/midias/magman/planetas.jpeg", caption: "50 Mundos Procedurais" },
+                        { src: "/midias/magman/objetivos.jpeg", caption: "Avatar Magman" },
+                        { src: "/midias/magman/instruções.jpeg", caption: "Mineração & Nave" },
+                        { src: "/midias/magman/inimigos.jpeg", caption: "Inimigos & Órbita" },
+                        { src: "/midias/magman/ranking.jpeg", caption: "Manual & Ranking" }
+                    ]
+                },
+                {
+                    name: "Blog & Repositório",
+                    category: "Full-Stack • CMS Brutalista",
+                    stack: "Next.js App Router • Supabase • Quill",
+                    desc: "Plataforma de publicação científica com design brutalista, painel admin protegido, rascunhos e leitor/download nativo de PDFs.",
+                    link: "https://meu-blog-jade.vercel.app/",
+                    img: "/midias/blog_my/area_principal.jpeg",
+                    highlights: [
+                        "Next.js App Router & UI Brutalista: rotas dinâmicas, Tailwind CSS e editor rico de texto integrado.",
+                        "Supabase Auth & Storage: autenticação restrita de administrador, tabelas relacionais e buckets com políticas RLS.",
+                        "Gestão Híbrida: publicação via editor ou upload direto de artigos científicos em PDF."
+                    ],
+                    screens: [
+                        { src: "/midias/blog_my/area_principal.jpeg", caption: "Feed Brutalista" },
+                        { src: "/midias/blog_my/tela_2.jpeg", caption: "Dashboard & Rascunhos" },
+                        { src: "/midias/blog_my/edit_created.jpeg", caption: "Editor & Upload PDF" },
+                        { src: "/midias/blog_my/tela_user.jpeg", caption: "Leitor & Download" }
+                    ]
+                },
+                {
+                    name: "Ecossistema UUP",
+                    category: "B2B • Portais & Conversão",
+                    stack: "UX Writing • Mobile-First • SEO Local",
+                    desc: "Soluções digitais sob medida para empresas reais: UUP Software Solutions, Silvia/Livia Modas, Tito Impermeabilização e M.A Construções.",
+                    link: "https://uup-site.vercel.app/",
+                    img: "/midias/frontend/tela1_inicial.png",
+                    highlights: [
+                        "Silvia/Livia Modas: vitrine digital mobile-first com redução de carga cognitiva no checkout.",
+                        "Tito Impermeabilização & M.A Construções: portais institucionais para engenharia civil e proteção predial.",
+                        "UUP Software Solutions: arquitetura B2B orientada a soluções e aceleração digital de PMEs."
+                    ],
+                    screens: [
+                        { src: "/midias/frontend/tela1_inicial.png", caption: "UUP Software Solutions" },
+                        { src: "/midias/frontend/paginasilvia1.png", caption: "Silvia / Livia Modas" },
+                        { src: "/midias/frontend/tito_impermeabilizacao.png", caption: "Tito Impermeabilização" },
+                        { src: "/midias/frontend/ma_engenharia.png", caption: "M.A Construções" }
+                    ]
+                },
+                {
+                    name: "Sistema Locadora MVC",
+                    category: "Desktop • Python & SQLite",
+                    stack: "Python • MVC / N-Tier • SQLite",
+                    desc: "Software desktop de gestão de aluguel de veículos construído com isolamento estrito de camadas (carros.db, database.py, gui.py, main.py).",
+                    link: "https://github.com/Magneto1000",
+                    img: "/midias/project_codes/python/interface_alugueldecarros.png",
+                    highlights: [
+                        "Separação de Preocupações (SoC): interface gráfica desacoplada da camada de acesso a dados.",
+                        "Persistência Relacional (carros.db): integridade referencial, índices e queries parametrizadas.",
+                        "Pronto para Evolução: permite migrar a View para API REST/Web sem alterar regras de negócio."
+                    ],
+                    screens: [
+                        { src: "/midias/project_codes/python/interface_alugueldecarros.png", caption: "Interface do Sistema" },
+                        { src: "/midias/project_codes/python/visão arquitetural.png", caption: "Arquitetura MVC" },
+                        { src: "/midias/project_codes/python/banco_de_dados.png", caption: "Banco SQLite" },
+                        { src: "/midias/project_codes/python/main.png", caption: "Bootstrap & Módulos" }
+                    ]
+                },
+                {
+                    name: "xrles.ia",
+                    category: "AI • Síntese Neural",
+                    stack: "Next.js 16 • Neural TTS • Tailwind",
+                    desc: "SaaS stateless de extração de texto PDF e leitura por áudio neural natural, projetado para acessibilidade e produtividade sem cadastro.",
+                    link: "https://github.com/Magneto1000",
+                    img: "https://images.unsplash.com/photo-1677442136019-21780ecad995?q=80&w=1000&auto=format&fit=crop",
+                    highlights: [
+                        "Processamento Stateless: extração instantânea de texto PDF sem fricção de login.",
+                        "Síntese Neural de Voz: conversão em áudio fluido para estudo e acessibilidade.",
+                        "Interface Enxuta: foco total em velocidade de resposta e baixa carga cognitiva."
+                    ],
+                    screens: []
+                }
+            ];
+
+            // 3. DIAGRAMAS & EVIDÊNCIAS TÉCNICAS
+            const architectureDiagrams = [
+                {
+                    title: "01. Arquitetura da Plataforma CityZem",
+                    desc: "Diagrama de componentes, microsserviços e integração de APIs.",
+                    img: "/midias/project_codes/diagrams/Component Diagram1.jpg"
+                },
+                {
+                    title: "02. Modelagem DER de Banco de Dados",
+                    desc: "Estrutura relacional, cardinalidades e integridade referencial.",
+                    img: "/midias/project_codes/diagrams/modelagem_der.png"
+                },
+                {
+                    title: "03. Arquitetura de Páginas StartUUP",
+                    desc: "Representação de alto nível de abstração e fluxos da plataforma.",
+                    img: "/midias/project_codes/diagrams/navegation_map_startuup.png"
+                }
+            ];
+
+            // 4. CERTIFICAÇÕES OFICIAIS (UX DESIGN, PROJECT MANAGEMENT, PYTHON, DATA ANALYTICS)
+            const certificationsList = [
+                {
+                    title: "Google UX Design — Certificado Profissional Completo",
+                    issuer: "Google Career Certificates",
+                    desc: "Design Thinking, Sprints de Design, Pesquisa com Usuários, Wireframes, Prototipação no Figma e Testes de Usabilidade.",
+                    images: [
+                        { src: "/midias/project_ux/ux/Certificados/certificado_1_page-0001.jpg", label: "UX Design 1" },
+                        { src: "/midias/project_ux/ux/Certificados/certificado_2_page-0001.jpg", label: "UX Design 2" },
+                        { src: "/midias/project_ux/ux/Certificados/certificado_3_page-0001.jpg", label: "UX Design 3" },
+                        { src: "/midias/project_ux/ux/Certificados/certificado_4_page-0001.jpg", label: "UX Design 4" },
+                        { src: "/midias/project_ux/ux/Certificados/certificado_5_page-0001.jpg", label: "UX Design 5" },
+                        { src: "/midias/project_ux/ux/Certificados/certificado_6_page-0001.jpg", label: "UX Design 6" }
+                    ]
+                },
+                {
+                    title: "Google Project Management & Product Ownership",
+                    issuer: "Google Career Certificates",
+                    desc: "Fundamentos de Gerenciamento de Projetos, Iniciação, Planejamento, Execução, Metodologias Ágeis (Scrum/Kanban) e Projeto Capstone.",
+                    images: [
+                        { src: "/midias/project_management/Certificado Gerenciamento de Projetos.jpg", label: "Google Project Management" }
+                    ]
+                },
+                {
+                    title: "Python for Everybody & Google Python",
+                    issuer: "University of Michigan • Google",
+                    desc: "Estruturas de dados, lógica algorítmica, manipulação de strings/listas, Programação Orientada a Objetos e automações.",
+                    images: [
+                        { src: "/midias/project_codes/python/certificado1.png", label: "Michigan Python 1" },
+                        { src: "/midias/project_codes/python/certificado2.png", label: "Michigan Python 2" },
+                        { src: "/midias/project_codes/python/python_google_certificated_page-0001.jpg", label: "Google Python" }
+                    ]
+                },
+                {
+                    title: "IBM Data Analytics & Ciência de Dados",
+                    issuer: "IBM Skills Network",
+                    desc: "Tratamento, limpeza e análise exploratória de dados utilizando Python, R e bibliotecas científicas.",
+                    images: [
+                        { src: "/midias/Data Analytcs/ibm_data_certificated1_page-0001.jpg", label: "IBM Data Analytics 1" },
+                        { src: "/midias/Data Analytcs/ibm_data_analytcs2_page-0001.jpg", label: "IBM Data Analytics 2" }
+                    ]
+                }
+            ];
+
+            return (
+                <div className="min-h-screen">
+                    
+                    {/* --- NAVBAR --- */}
+                    <nav className={`fixed top-0 w-full z-[100] transition-all duration-500 px-6 py-4 flex justify-between items-center ${
+                        scrolled ? 'glass py-3 shadow-lg text-zinc-900' : 'bg-transparent text-white'
+                    }`}>
+                        <div 
+                            className="text-xl sm:text-2xl font-extrabold tracking-tighter uppercase cursor-pointer flex items-center gap-2"
+                            onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+                        >
+                            <span className={!scrolled ? 'text-emerald-400' : 'text-emerald-600'}>JNT</span>
+                            <span className={!scrolled ? 'text-white' : 'text-zinc-900'}>NETO</span>
                         </div>
-                
-                        <ol class="space-y-1.5 text-left whitespace-normal">
-                            <li class="text-[11px] text-zinc-300 leading-normal"><b class="text-white font-mono">1.</b> A razão de existir.</li>
-                            <li class="text-[11px] text-zinc-300 leading-normal"><b class="text-white font-mono">2.</b> Kiss (Keep It Simple Stupid).</li>
-                            <li class="text-[11px] text-zinc-300 leading-normal"><b class="text-white font-mono">3.</b> Mantenha a visão clara do produto do início ao fim.</li>
-                            <li class="text-[11px] text-zinc-300 leading-normal"><b class="text-white font-mono">4.</b> O que um produz outros consomem.</li>
-                            <li class="text-[11px] text-zinc-300 leading-normal"><b class="text-white font-mono">5.</b> Esteja aberto ao futuro.</li>
-                            <li class="text-[11px] text-zinc-300 leading-normal"><b class="text-white font-mono">6.</b> Planeje com antecedência, visando a reutilização.</li>
-                            <li class="text-[11px] text-zinc-300 leading-normal"><b class="text-white font-mono">7.</b> Pense!</li>
-                        </ol>
-                
-                        <div class="hidden md:block absolute top-full left-1/2 -translate-x-1/2 w-3 h-3 bg-neutral-900 border-r border-b border-white/15 transform rotate-45 -mt-[6px]"></div>
-                    </div>-->
-                </div>
-            </div>
 
-            
-            <!--<div class="absolute bottom-4 left-0 lg:hidden pointer-events-auto">
-                <div class="text-[9px] text-zinc-500 font-bold uppercase tracking-widest">
-                    <br>
-                    <a href="https://uup-site.vercel.app/" target="_blank" rel="noopener noreferrer" class="text-zinc-300 hover:text-white transition-colors text-xs font-black">
-                        UUP SOFTWARE SOLUTIONS
-                    </a>
-                </div>
-            </div>-->
-        </div>
-        
-       <!-- 2. SERVICE CONTENT (CALIBRADO PARA NÃO EXTRAPOLAR NO PC NEM NO MOBILE) -->
-<div id="service-content" class="fixed inset-0 flex items-center justify-start px-4 sm:px-8 md:px-12 lg:pl-64 xl:pl-72 lg:pr-24 transition-all duration-700 opacity-0 translate-y-8 pointer-events-none z-20">
-    
-    <!-- Cartão Translúcido Fosco Compacto -->
-    <div class="w-full max-w-[calc(100vw-2rem)] sm:max-w-lg lg:max-w-xl max-h-[82vh] overflow-y-auto custom-scrollbar bg-neutral-950/80 backdrop-blur-2xl border border-white/15 rounded-2xl sm:rounded-3xl p-5 sm:p-6 md:p-7 shadow-[0_20px_60px_rgba(0,0,0,0.9)] pointer-events-auto">
-        
-        <div class="flex items-center justify-between gap-3 mb-3 sm:mb-4">
-            <button onclick="window.resetToHero(); if(document.getElementById('dropdown-popout-container')) document.getElementById('dropdown-popout-container').classList.add('hidden'); if(document.getElementById('dropdown-video-container')) document.getElementById('dropdown-video-container').classList.add('hidden');" 
-                    aria-label="Voltar ao início"
-                    class="w-9 h-9 rounded-xl bg-white/10 hover:bg-white/20 active:scale-90 border border-white/20 flex items-center justify-center text-white backdrop-blur-md transition-all shadow-md shrink-0">
-                <i class="fa-solid fa-arrow-left text-xs"></i>
-            </button>
-
-            <span class="text-zinc-300 font-black uppercase tracking-[0.2em] text-[9px] sm:text-[10px] px-2.5 py-1 rounded-full bg-white/5 border border-white/10">
-                Detalhe Técnico
-            </span>
-        </div>
-        
-        <h2 id="service-title" class="text-xl sm:text-2xl md:text-3xl lg:text-4xl font-black text-white uppercase tracking-tight leading-[1.15] break-words [overflow-wrap:anywhere] drop-shadow-md mb-2.5 sm:mb-3"></h2>
-        
-        <p id="service-desc" class="text-zinc-100 text-xs sm:text-sm leading-relaxed font-normal mb-5 break-words"></p>
-        
-        <div class="flex flex-wrap gap-3 w-full items-center pt-3 border-t border-white/10">
-            <a id="service-cta" href="#" target="_blank" class="inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-white text-neutral-950 hover:bg-zinc-200 active:scale-95 text-[10px] sm:text-[11px] font-black uppercase tracking-widest rounded-xl transition-all shadow-md w-max">
-                Ver mais! <i class="fa-solid fa-chevron-right text-[10px]"></i>
-            </a>
-        
-           <!--     
-                <div id="dropdown-popout-container" class="hidden relative inline-block text-left pointer-events-auto">
-                    <button onclick="const menu = document.getElementById('dropdown-menu-box'); menu.classList.toggle('scale-100'); menu.classList.toggle('opacity-100'); menu.classList.toggle('pointer-events-auto');" 
-                            class="inline-flex items-center justify-center gap-2 px-5 py-3 bg-gradient-to-r from-zinc-900 to-neutral-900 hover:from-zinc-800 hover:to-neutral-800 active:scale-95 border border-white/15 text-white text-[11px] font-black uppercase tracking-widest rounded-xl transition-all shadow-md cursor-pointer w-max">
-                        📁 Links <i class="fa-solid fa-chevron-down text-[9px]"></i>
-                    </button>
-              
-                    <div id="dropdown-menu-box" 
-                         style="box-shadow: 0 30px 70px -15px rgba(0,0,0,0.95), 0 0 50px 0 rgba(255,255,255,0.05);"
-                         class="absolute left-0 bottom-full mb-2 w-60 rounded-2xl bg-neutral-900/98 backdrop-blur-2xl border border-white/15 p-2 transition-all duration-300 transform scale-95 opacity-0 pointer-events-none origin-bottom-left flex flex-col gap-1 z-50">
-                        
-                        <span class="text-[9px] text-zinc-400 font-black uppercase tracking-widest px-2 block mb-0.5">Segmento UX/UI Design</span>
-
-                        <a href="pages/estudo_caso_appclaquette.html" 
-                           onclick="document.getElementById('dropdown-menu-box').classList.remove('scale-100', 'opacity-100', 'pointer-events-auto');"
-                           class="flex items-center gap-2.5 px-3 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/5 text-[11px] font-bold uppercase tracking-wider transition-all text-zinc-200 hover:text-white">
-                            <i class="fa-solid fa-folder-open text-zinc-400 text-xs"></i> Case Claquette
-                        </a>
-
-                        <a href="https://github.com/Magneto1000" target="_blank" rel="noopener noreferrer" 
-                           onclick="document.getElementById('dropdown-menu-box').classList.remove('scale-100', 'opacity-100', 'pointer-events-auto');"
-                           class="flex items-center gap-2.5 px-3 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/5 text-[11px] font-bold uppercase tracking-wider transition-all text-zinc-200 hover:text-white">
-                            <i class="fa-brands fa-figma text-zinc-400 text-xs"></i> GitHub
-                        </a>
-                    </div>
-                </div>
-          
-                <div id="dropdown-video-container" class="hidden relative inline-block text-left pointer-events-auto">
-                    <button onclick="const menu = document.getElementById('dropdown-menu-video'); menu.classList.toggle('scale-100'); menu.classList.toggle('opacity-100'); menu.classList.toggle('pointer-events-auto');" 
-                            class="inline-flex items-center justify-center gap-2 px-5 py-3 bg-gradient-to-r from-zinc-900 to-neutral-900 hover:from-zinc-800 hover:to-neutral-800 active:scale-95 border border-white/15 text-white text-[11px] font-black uppercase tracking-widest rounded-xl transition-all shadow-md cursor-pointer w-max">
-                        <i class="fa-solid fa-play text-zinc-400 text-[10px]"></i> Vídeo <i class="fa-solid fa-chevron-down text-[9px]"></i>
-                    </button>
-
-                    <div id="dropdown-menu-video" 
-                         style="box-shadow: 0 30px 70px -15px rgba(0,0,0,0.95), 0 0 50px 0 rgba(255,255,255,0.05);"
-                         class="absolute left-0 bottom-full mb-2 w-64 sm:w-80 rounded-2xl bg-neutral-900/98 backdrop-blur-2xl border border-white/15 p-2.5 transition-all duration-300 transform scale-95 opacity-0 pointer-events-none origin-bottom-left flex flex-col gap-2 z-50">
-                        <span class="text-[9px] text-zinc-400 font-black uppercase tracking-widest px-1 block">Apresentação Técnica</span>
-                        
-                        <div class="relative w-full aspect-video max-h-[190px] rounded-xl overflow-hidden bg-black border border-white/10 flex items-center justify-center">
-                            <video id="ui-presentation-video" class="w-full h-full object-contain cursor-pointer" loop autoplay muted playsinline src="midias/apresentacao.mp4"></video>
+                        <div className="hidden lg:flex gap-8 text-[10px] font-bold tracking-[0.25em] uppercase items-center">
+                            <button onClick={() => scrollTo('product-process')} className="hover:text-emerald-500 transition-colors">Product & CX</button>
+                            <button onClick={() => scrollTo('shipped-builds')} className="hover:text-emerald-500 transition-colors">Builds (0-to-1)</button>
+                            <button onClick={() => scrollTo('architecture-labs')} className="hover:text-emerald-500 transition-colors">Arquitetura & Certificados</button>
+                            <button onClick={() => scrollTo('credentials')} className="hover:text-emerald-500 transition-colors">Contato</button>
+                            <a 
+                                href={CURRICULO_GERAL}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className={`px-6 py-2.5 rounded-full transition-all border font-extrabold ${
+                                    scrolled ? 'bg-zinc-950 text-white border-zinc-950 hover:bg-emerald-600 hover:border-emerald-600' : 'border-white/40 text-white hover:bg-white hover:text-black'
+                                }`}
+                            >
+                                CURRÍCULO
+                            </a>
                         </div>
-                    </div>
-                </div>
-            -->
-            </div>
-        </div>
-    </main>
 
- 
-    <nav class="hidden lg:flex fixed left-0 top-0 h-full w-auto z-30 py-8 px-6 bg-gradient-to-r from-neutral-950 via-neutral-950/90 to-transparent flex-col justify-center items-start gap-4 pointer-events-none">
-        <div class="flex flex-col gap-2.5 pointer-events-auto">
-            <button onclick="window.selectService('user-support'); document.getElementById('dropdown-popout-container').classList.add('hidden'); if(document.getElementById('dropdown-video-container')) document.getElementById('dropdown-video-container').classList.remove('hidden');" class="desktop-nav-btn group flex flex-col items-start gap-1 bg-white/5 hover:bg-white/10 border border-white/10 backdrop-blur-md p-3.5 rounded-2xl w-44 xl:w-48 transition-all text-left">
-                 
-                <span class="text-white font-bold text-xs uppercase tracking-wider">User Support & Success</span>
-            </button>
+                        <button onClick={() => setMobileMenu(true)} aria-label="Abrir Menu" className="lg:hidden p-2">
+                            <Icon name="menu" className={!scrolled ? 'text-white' : 'text-zinc-900'} />
+                        </button>
+                    </nav>
 
-            <button onclick="window.selectService('product-management'); document.getElementById('dropdown-popout-container').classList.add('hidden'); if(document.getElementById('dropdown-video-container')) document.getElementById('dropdown-video-container').classList.add('hidden');" class="desktop-nav-btn group flex flex-col items-start gap-1 bg-white/5 hover:bg-white/10 border border-white/10 backdrop-blur-md p-3.5 rounded-2xl w-44 xl:w-48 transition-all text-left">
-                 
-                <span class="text-white font-bold text-xs uppercase tracking-wider">Product Management (PO)</span>
-            </button>
-            
-            <button onclick="window.selectService('ux-ui-design'); document.getElementById('dropdown-popout-container').classList.remove('hidden'); if(document.getElementById('dropdown-video-container')) document.getElementById('dropdown-video-container').classList.add('hidden');" class="desktop-nav-btn group flex flex-col items-start gap-1 bg-white/5 hover:bg-white/10 border border-white/10 backdrop-blur-md p-3.5 rounded-2xl w-44 xl:w-48 transition-all text-left">
-                 
-                <span class="text-white font-bold text-xs uppercase tracking-wider">UX / UI Design (Discovery)</span>
-            </button>
-            
-            <button onclick="window.selectService('software-architecture'); document.getElementById('dropdown-popout-container').classList.add('hidden'); if(document.getElementById('dropdown-video-container')) document.getElementById('dropdown-video-container').classList.add('hidden');" class="desktop-nav-btn group flex flex-col items-start gap-1 bg-white/5 hover:bg-white/10 border border-white/10 backdrop-blur-md p-3.5 rounded-2xl w-44 xl:w-48 transition-all text-left">
-                 
-                <span class="text-white font-bold text-xs uppercase tracking-wider">Software Architecture (Dev)</span>
-            </button>
-            
-            <button onclick="window.selectService('labs-workshops'); document.getElementById('dropdown-popout-container').classList.add('hidden'); if(document.getElementById('dropdown-video-container')) document.getElementById('dropdown-video-container').classList.remove('hidden');" class="desktop-nav-btn group flex flex-col items-start gap-1 bg-white/5 hover:bg-white/10 border border-white/10 backdrop-blur-md p-3.5 rounded-2xl w-44 xl:w-48 transition-all text-left">
-                
-                <span class="text-white font-bold text-xs uppercase tracking-wider">Labs & Workshop</span>
-            </button>
-            
-            <button onclick="window.toggleHub(true)" class="group flex flex-col items-start gap-1 bg-zinc-800/40 hover:bg-zinc-700/50 border border-white/15 backdrop-blur-md p-3.5 rounded-2xl w-44 xl:w-48 transition-all text-left shadow-sm mt-1">
-                <i class="fa-solid fa-map-location-dot text-zinc-300 text-sm"></i>
-                <span class="text-white font-bold text-xs uppercase tracking-wider">Skills e Certificações</span>
-            </button>
-            
-            <div class="text-[9px] text-zinc-500 font-bold uppercase tracking-widest text-left pt-2 border-t border-white/10 mt-1">
-                Sua Fábrica de MVPS<br>
-                <a href="https://startuup-plataforma.vercel.app" target="_blank" rel="noopener noreferrer" class="text-zinc-300 hover:text-white transition-colors text-[10px] font-black">
-                    STARTUUP
-                </a>
-            </div>
-            <div class="text-[9px] text-zinc-500 font-bold uppercase tracking-widest text-left pt-2 border-t border-white/10 mt-1">
-                Meu próprio repositório de artigos<br>
-                <a href="https://meu-blog-jade.vercel.app/" target="_blank" rel="noopener noreferrer" class="text-zinc-300 hover:text-white transition-colors text-[10px] font-black">
-                    BLOG JN TITO NETO
-                </a>
-            </div>
-          <!---  <div class="text-[9px] text-zinc-500 font-bold uppercase tracking-widest text-left pt-2 border-t border-white/10 mt-1">
-                Architected by<br>
-                <a href="https://uup-site.vercel.app/" target="_blank" rel="noopener noreferrer" class="text-zinc-300 hover:text-white transition-colors text-[10px] font-black">
-                    UUP SOFTWARE SOLUTIONS
-                </a>
-            </div>-->
-        </div>
-    </nav>
-
- 
-    <div id="hub-overlay" class="absolute inset-0 bg-neutral-950/98 backdrop-blur-3xl z-50 transform translate-y-full transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] overflow-y-auto custom-scrollbar flex flex-col p-5 sm:p-8 md:p-12 lg:p-16">
-        
-        <div class="flex justify-between items-center mb-6 sm:mb-8">
-            <div>
-                <span class="text-[10px] text-zinc-400 font-bold uppercase tracking-widest block mb-1">Qualificações Técnicas</span>
-                <h2 class="text-2xl sm:text-3xl md:text-5xl font-black text-white uppercase tracking-tighter leading-none">SKILLS E CERTIFICADOS</h2>
-            </div>
-            <button onclick="window.toggleHub(false)" class="w-10 h-10 sm:w-12 sm:h-12 bg-white/10 hover:bg-white/20 active:scale-90 border border-white/20 text-white rounded-xl flex items-center justify-center transition-all shadow-md shrink-0">
-                <i class="fa-solid fa-xmark text-base"></i>
-            </button>
-        </div>
-
-        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 md:gap-10 max-w-7xl mx-auto w-full pb-10">
-            
-            <div class="col-span-1 lg:col-span-2 bg-white/5 border border-white/10 p-5 sm:p-6 md:p-8 rounded-2xl relative overflow-hidden shadow-lg">
-                <div class="absolute top-0 left-0 w-1.5 h-full bg-zinc-400"></div>
-                <h4 class="text-xs uppercase tracking-widest text-zinc-300 font-black mb-2">Linguagens de Programação e Ferramentas</h4>
-                <p class="text-xs sm:text-sm text-zinc-100 font-light leading-relaxed max-w-3xl mb-4">
-                    <span class="text-zinc-200 font-bold">
-                        Python, Java, JavaScrpt, ,React, Next.js, Node.js, SQL, NoSQL, MySQL, Anaconda, Spyder, R, MongoDB, C, Dart, Flutter, Figma, Análise de Dados, Manipulação de Dados, NodeJs, Linux, Android Studio, Git/GitHub, VSCode, Uso Inteligente de IA, LLMs, Deep Learning.
-                    </span>
-                </p>
-                <a href="https://drive.google.com/file/d/1fTkdu8cLjEVCY1jtjf2cRLqbeE9V5dPa/view?usp=sharing" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2.5 bg-neutral-900 hover:bg-neutral-800 active:scale-95 px-4 py-2.5 rounded-xl border border-white/10 w-max max-w-full transition-all text-xs font-bold uppercase tracking-wider text-white">
-                    <i class="fa-solid fa-envelope text-zinc-300 text-xs"></i>
-                    CURRÍCULO COMPLETO
-                </a>
-            </div>
-
-
-            <div class="group">
-                <div class="relative w-full aspect-video rounded-2xl overflow-hidden shadow-lg mb-3 border border-white/10 group/video bg-black flex items-center justify-center">
-                    <video id="card-presentation-video" 
-                           onclick="event.stopPropagation(); this.currentTime = 0; this.muted = false; this.play(); if(this.requestFullscreen) { this.requestFullscreen(); } else if(this.webkitRequestFullscreen) { this.webkitRequestFullscreen(); }"
-                           class="w-full h-full object-contain cursor-pointer pointer-events-auto" 
-                           loop autoplay muted playsinline 
-                           src="/midias/apresentação_video.mp4">
-                    </video>
-            
-                    <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent flex flex-col justify-between p-3.5 pointer-events-none opacity-0 group-hover/video:opacity-100 transition-opacity duration-300">
-                        <div class="flex justify-between w-full pointer-events-auto">
-                            <button onclick="event.stopPropagation(); const v = document.getElementById('card-presentation-video'); if(v.requestFullscreen) { v.requestFullscreen(); } else if(v.webkitRequestFullscreen) { v.webkitRequestFullscreen(); }" 
-                                    class="w-8 h-8 rounded-full bg-neutral-950/80 hover:bg-neutral-900 border border-white/10 text-white flex items-center justify-center transition-all active:scale-90 shadow-md">
-                                <i class="fa-solid fa-expand text-xs text-zinc-400"></i>
+                    {/* --- MOBILE MENU --- */}
+                    {mobileMenu && (
+                        <div className="fixed inset-0 bg-zinc-950 text-white z-[200] flex flex-col items-center justify-center space-y-8 p-6">
+                            <button onClick={() => setMobileMenu(false)} aria-label="Fechar Menu" className="absolute top-6 right-6 text-emerald-400">
+                                <Icon name="x" size={36}/>
                             </button>
-            
-                            <button onclick="event.stopPropagation(); const v = document.getElementById('card-presentation-video'); const i = document.getElementById('card-mute-icon'); v.muted = !v.muted; i.className = v.muted ? 'fa-solid fa-volume-xmark text-xs text-zinc-400' : 'fa-solid fa-volume-high text-xs text-zinc-200 animate-pulse';" 
-                                    class="w-8 h-8 rounded-full bg-neutral-950/80 hover:bg-neutral-900 border border-white/10 text-white flex items-center justify-center transition-all active:scale-90 shadow-md">
-                                <i id="card-mute-icon" class="fa-solid fa-volume-xmark text-xs text-zinc-400"></i>
-                            </button>
-                        </div>
-            
-                        <div class="flex items-center gap-3 w-full pointer-events-auto bg-neutral-950/60 backdrop-blur-md p-2 rounded-xl border border-white/5">
-                            <button onclick="event.stopPropagation(); const v = document.getElementById('card-presentation-video'); const i = document.getElementById('card-mute-icon'); v.currentTime = 0; v.muted = false; v.play(); i.className = 'fa-solid fa-volume-high text-xs text-zinc-200';" 
-                                    class="text-white hover:text-zinc-300 transition-colors text-xs px-1 flex items-center gap-1.5 font-bold uppercase tracking-wider text-[9px]">
-                                <i class="fa-solid fa-rotate-left text-zinc-400"></i> Reiniciar com Som
-                            </button>
-                            
-                            <div class="flex-grow h-1 bg-white/20 rounded-full overflow-hidden cursor-pointer relative" 
-                                 onclick="event.stopPropagation(); const v = document.getElementById('card-presentation-video'); const rect = event.currentTarget.getBoundingClientRect(); const offsetX = event.clientX - rect.left; v.currentTime = (offsetX / rect.width) * v.duration;">
-                                <div id="card-video-progress-bar" class="absolute top-0 left-0 h-full bg-zinc-400 w-0 transition-all duration-100"></div>
+                            <button onClick={() => scrollTo('product-process')} className="text-2xl sm:text-3xl font-serif">01. Product, UX & CX</button>
+                            <button onClick={() => scrollTo('shipped-builds')} className="text-2xl sm:text-3xl font-serif">02. Shipped Builds</button>
+                            <button onClick={() => scrollTo('architecture-labs')} className="text-2xl sm:text-3xl font-serif">03. Arquitetura & Certificados</button>
+                            <button onClick={() => scrollTo('credentials')} className="text-2xl sm:text-3xl font-serif">04. Credenciais & Contato</button>
+                            <div className="flex flex-col sm:flex-row gap-3 pt-4">
+                                <a href={CURRICULO_GERAL} target="_blank" rel="noopener noreferrer" className="bg-emerald-500 text-zinc-950 px-8 py-3.5 rounded-full font-extrabold text-xs uppercase tracking-widest text-center">
+                                    CV PRODUCT & DEV
+                                </a>
+                                <a href={CURRICULO_CX} target="_blank" rel="noopener noreferrer" className="border border-white/30 text-white px-8 py-3.5 rounded-full font-extrabold text-xs uppercase tracking-widest text-center">
+                                    CV SUPORTE & CX
+                                </a>
                             </div>
                         </div>
+                    )}
+
+                    {/* --- HERO SPLIT INTERATIVO (PRODUCT vs BUILD) --- */}
+                    <header className="relative h-[100dvh] w-full flex flex-col md:flex-row overflow-hidden bg-zinc-950">
+                        
+                        {/* LADO ESQUERDO: PRODUCT */}
+                        <div 
+                            className={`hero-side relative w-full md:h-full h-1/2 cursor-pointer group overflow-hidden
+                                ${activeSide === 'left' ? 'md:w-[65%]' : activeSide === 'right' ? 'md:w-[35%]' : 'md:w-1/2'}`}
+                            onMouseEnter={() => setActiveSide('left')}
+                            onMouseLeave={() => setActiveSide(null)}
+                            onClick={() => scrollTo('product-process')}
+                        >
+                            <div className="absolute inset-0 bg-[url('https://images.unsplash.com/photo-1531403009284-440f080d1e12?q=80&w=1740&auto=format&fit=crop')] bg-cover bg-center grayscale group-hover:grayscale-0 transition-all duration-1000 brightness-[0.38] group-hover:brightness-[0.65] scale-100 group-hover:scale-105"></div>
+                            <div className="absolute inset-0 bg-gradient-to-t from-zinc-950/90 via-zinc-950/30 to-zinc-950/60"></div>
+
+                            <div className="absolute inset-0 flex flex-col justify-center items-center text-white p-6 text-center z-10">
+                                <span className="text-[10px] font-mono tracking-[0.45em] text-emerald-400 uppercase mb-3 opacity-85 group-hover:opacity-100 transition-all">
+                                    Discovery • UX • Customer Experience
+                                </span>
+                                <h2 className="text-5xl sm:text-6xl md:text-8xl font-serif italic mb-3">Product</h2>
+                                <p className="text-xs sm:text-sm text-zinc-300 max-w-xs font-light opacity-90 md:opacity-0 group-hover:opacity-100 transition-all">
+                                    Da escuta ativa do cliente e métricas CX ao protótipo validado no Figma.
+                                </p>
+                                <span className="mt-5 px-6 py-2.5 border border-white/30 rounded-full text-[10px] font-bold uppercase tracking-widest opacity-90 md:opacity-0 group-hover:opacity-100 transition-all translate-y-2 group-hover:translate-y-0 bg-white/5 backdrop-blur-md">
+                                    Explorar Processo
+                                </span>
+                            </div>
+                        </div>
+
+                        {/* LADO DIREITO: BUILD */}
+                        <div 
+                            className={`hero-side relative w-full md:h-full h-1/2 cursor-pointer group overflow-hidden border-t md:border-t-0 md:border-l border-white/15
+                                ${activeSide === 'right' ? 'md:w-[65%]' : activeSide === 'left' ? 'md:w-[35%]' : 'md:w-1/2'}`}
+                            onMouseEnter={() => setActiveSide('right')}
+                            onMouseLeave={() => setActiveSide(null)}
+                            onClick={() => scrollTo('shipped-builds')}
+                        >
+                            <div className="absolute inset-0 bg-[url('https://images.unsplash.com/photo-1555066931-4365d14bab8c?q=80&w=1740&auto=format&fit=crop')] bg-cover bg-center grayscale group-hover:grayscale-0 transition-all duration-1000 brightness-[0.35] group-hover:brightness-[0.65] scale-100 group-hover:scale-105"></div>
+                            <div className="absolute inset-0 bg-gradient-to-t from-zinc-950/90 via-zinc-950/30 to-zinc-950/60"></div>
+
+                            <div className="absolute inset-0 flex flex-col justify-center items-center text-white p-6 text-center z-10">
+                                <span className="text-[10px] font-mono tracking-[0.45em] text-emerald-400 uppercase mb-3 opacity-85 group-hover:opacity-100 transition-all">
+                                    Architecture • Full-Stack • AI 0-to-1
+                                </span>
+                                <h2 className="text-5xl sm:text-6xl md:text-8xl font-serif italic mb-3">Build</h2>
+                                <p className="text-xs sm:text-sm text-zinc-300 max-w-xs font-light opacity-90 md:opacity-0 group-hover:opacity-100 transition-all">
+                                    Sistemas modulares, Next.js, Python, SQL e IA em produção.
+                                </p>
+                                <span className="mt-5 px-6 py-2.5 border border-white/30 rounded-full text-[10px] font-bold uppercase tracking-widest opacity-90 md:opacity-0 group-hover:opacity-100 transition-all translate-y-2 group-hover:translate-y-0 bg-white/5 backdrop-blur-md">
+                                    Ver Produtos Vivos
+                                </span>
+                            </div>
+                        </div>
+
+                    </header>
+
+                    {/* --- SEÇÃO 1: PRODUCT, UX & CUSTOMER EXPERIENCE + APRESENTAÇÃO GERAL --- */}
+                    <section id="product-process" className="py-24 sm:py-32 px-6 max-w-7xl mx-auto">
+                        <div className="grid lg:grid-cols-2 gap-14 lg:gap-20 items-start">
+                            <div className="relative group">
+                                <div className="absolute -top-4 -left-4 w-24 h-24 bg-emerald-100 rounded-full -z-10 group-hover:scale-110 transition-transform"></div>
+                                <h3 className="text-emerald-600 text-xs font-extrabold uppercase tracking-[0.35em] mb-3">Visão Ponta a Ponta</h3>
+                                <h2 className="text-4xl sm:text-6xl font-serif mb-6 leading-tight text-zinc-950">
+                                    Onde a ideia vira <br/><span className="italic font-normal">produto real.</span>
+                                </h2>
+                                <p className="text-zinc-600 text-base sm:text-lg font-light leading-relaxed mb-8 max-w-lg">
+                                    Como <strong>Product Builder</strong>, conecto descoberta de usuário, +3 anos de experiência em Suporte & CX, prototipação no Figma e Engenharia Full-Stack orquestrada com IA.
+                                </p>
+
+                                <div className="space-y-4">
+                                    {pillars.map((item, idx) => (
+                                        <div 
+                                            key={idx} 
+                                            onClick={() => setSelectedPillar(selectedPillar === idx ? null : idx)}
+                                            className="p-5 sm:p-6 bg-white border border-zinc-200/80 rounded-2xl hover:shadow-xl hover:border-emerald-400 transition-all cursor-pointer group"
+                                        >
+                                            <div className="flex justify-between items-center">
+                                                <div className="flex items-center gap-4">
+                                                    <div className="w-11 h-11 bg-emerald-50 text-emerald-600 rounded-xl flex items-center justify-center shrink-0">
+                                                        <Icon name={item.icon} size={20}/>
+                                                    </div>
+                                                    <div>
+                                                        <span className="font-mono text-[10px] uppercase tracking-widest text-zinc-400 block">{item.tag}</span>
+                                                        <span className="font-bold text-base sm:text-lg text-zinc-900">{item.title}</span>
+                                                    </div>
+                                                </div>
+                                                <Icon name="chevron-down" size={18} className={`text-zinc-400 group-hover:text-emerald-600 transition-transform duration-300 ${selectedPillar === idx ? 'rotate-180 text-emerald-600' : ''}`}/>
+                                            </div>
+
+                                            <p className="text-zinc-500 text-xs sm:text-sm mt-3 leading-relaxed">
+                                                {item.summary}
+                                            </p>
+
+                                            {selectedPillar === idx && (
+                                                <div className="mt-4 pt-4 border-t border-zinc-100 space-y-4">
+                                                    <p className="text-xs sm:text-sm text-zinc-700 font-medium leading-relaxed">
+                                                        {item.detail}
+                                                    </p>
+                                                    {item.gallery && (
+                                                        <div className="grid grid-cols-3 gap-2">
+                                                            {item.gallery.map((g, gIdx) => (
+                                                                <div 
+                                                                    key={gIdx} 
+                                                                    onClick={(e) => { e.stopPropagation(); window.open(g.src, '_blank'); }}
+                                                                    className="group/thumb relative aspect-video rounded-lg overflow-hidden bg-zinc-900 border border-zinc-200 cursor-zoom-in"
+                                                                >
+                                                                    <img src={g.src} alt={g.label} className="w-full h-full object-cover group-hover/thumb:scale-105 transition-transform" />
+                                                                    <span className="absolute bottom-0 inset-x-0 bg-black/75 text-white text-[8px] font-mono px-1.5 py-0.5 truncate">
+                                                                        {g.label}
+                                                                    </span>
+                                                                </div>
+                                                            ))}
+                                                        </div>
+                                                    )}
+                                                </div>
+                                            )}
+                                        </div>
+                                    ))}
+                                </div>
+                            </div>
+
+                            {/* Coluna Direita: Vídeo de Apresentação Geral + Pilares */}
+                            <div className="space-y-6">
+                                <div className="relative rounded-[2.2rem] overflow-hidden shadow-2xl bg-zinc-950 border border-zinc-200">
+                                    <video 
+                                        className="w-full aspect-video object-contain bg-black"
+                                        controls 
+                                        playsInline
+                                        src="/midias/apresentação_video.mp4"
+                                    >
+                                        Seu navegador não suporta a reprodução deste vídeo.
+                                    </video>
+                                    <div className="p-6 text-white bg-zinc-950">
+                                        <div className="flex items-center justify-between gap-2 mb-2">
+                                            <span className="font-mono text-[10px] uppercase tracking-widest text-emerald-400">Apresentação Geral & Visão de Engenharia</span>
+                                            <span className="text-[10px] font-mono text-zinc-400">Product Builder</span>
+                                        </div>
+                                        <h4 className="text-lg font-bold mb-2">Um pouco sobre como penso sobre gerar valor</h4>
+                                        <p className="text-xs text-zinc-300 leading-relaxed mb-4">
+                                            Como integro visão de negócios, pesquisa de experiência do usuário (UX), atendimento próximo ao cliente (CX) e arquitetura de software para transformar problemas complexos em produtos digitais eficientes.
+                                        </p>
+                                        <div className="flex flex-wrap gap-2">
+                                            <a 
+                                                href={CURRICULO_GERAL} 
+                                                target="_blank" 
+                                                rel="noopener noreferrer"
+                                                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white text-zinc-950 hover:bg-emerald-400 text-[11px] font-extrabold uppercase tracking-wider transition-all"
+                                            >
+                                                <Icon name="file-text" size={14} /> Currículo Product & Dev
+                                            </a>
+                                            <a 
+                                                href={CURRICULO_CX} 
+                                                target="_blank" 
+                                                rel="noopener noreferrer"
+                                                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-[11px] font-bold uppercase tracking-wider transition-all"
+                                            >
+                                                <Icon name="headset" size={14} /> Currículo Suporte & CX
+                                            </a>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                {/* Métricas Rápidas */}
+                                <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                                    <div className="p-4 bg-white rounded-2xl border border-zinc-200/80 shadow-sm">
+                                        <span className="font-mono text-[10px] text-emerald-600 font-bold block">ITIL v4</span>
+                                        <span className="font-extrabold text-sm text-zinc-900">SLA & RCA</span>
+                                        <p className="text-[11px] text-zinc-500 mt-0.5">Triagem & Causa Raiz</p>
+                                    </div>
+                                    <div className="p-4 bg-white rounded-2xl border border-zinc-200/80 shadow-sm">
+                                        <span className="font-mono text-[10px] text-emerald-600 font-bold block">AGILE</span>
+                                        <span className="font-extrabold text-sm text-zinc-900">OKRs & RICE</span>
+                                        <p className="text-[11px] text-zinc-500 mt-0.5">Priorização de Backlog</p>
+                                    </div>
+                                    <div className="p-4 bg-white rounded-2xl border border-zinc-200/80 shadow-sm">
+                                        <span className="font-mono text-[10px] text-emerald-600 font-bold block">UX / UI</span>
+                                        <span className="font-extrabold text-sm text-zinc-900">WCAG 2.1</span>
+                                        <p className="text-[11px] text-zinc-500 mt-0.5">Design Ético & Figma</p>
+                                    </div>
+                                    <div className="p-4 bg-white rounded-2xl border border-zinc-200/80 shadow-sm">
+                                        <span className="font-mono text-[10px] text-emerald-600 font-bold block">ISO 25010</span>
+                                        <span className="font-extrabold text-sm text-zinc-900">Clean Arch</span>
+                                        <p className="text-[11px] text-zinc-500 mt-0.5">Qualidade Sistêmica</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+
+                    {/* --- SEÇÃO 2: SHIPPED BUILDS (Produtos & Sistemas em Produção) --- */}
+                    <section id="shipped-builds" className="py-24 sm:py-32 bg-zinc-950 text-white overflow-hidden">
+                        <div className="max-w-7xl mx-auto px-6">
+                            <div className="flex flex-col md:flex-row justify-between items-start md:items-end mb-16 gap-6">
+                                <div>
+                                    <h3 className="text-emerald-400 font-mono text-xs font-bold uppercase tracking-[0.35em] mb-3">0-to-1 Execution</h3>
+                                    <h2 className="text-4xl sm:text-6xl font-serif tracking-tight">Produtos & <br/><span className="italic font-normal text-zinc-300">Sistemas Construídos.</span></h2>
+                                </div>
+                                <a href="https://github.com/Magneto1000" target="_blank" rel="noopener noreferrer" className="group flex items-center gap-3 text-xs font-bold uppercase tracking-widest border-b border-emerald-400 pb-2 hover:text-emerald-400 transition-colors">
+                                    Ver Repositórios no GitHub <Icon name="arrow-up-right" size={16} className="group-hover:translate-x-1 group-hover:-translate-y-1 transition-transform" />
+                                </a>
+                            </div>
+
+                            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
+                                {products.map((item, idx) => (
+                                    <div key={idx} className="group relative rounded-[2rem] overflow-hidden bg-zinc-900 border border-white/10 hover:border-emerald-400/50 transition-all shadow-2xl flex flex-col justify-between">
+                                        <div className="relative h-56 overflow-hidden bg-black">
+                                            <img 
+                                                src={item.img} 
+                                                className="w-full h-full object-cover opacity-75 group-hover:opacity-100 group-hover:scale-105 transition-all duration-700 grayscale group-hover:grayscale-0" 
+                                                alt={item.name}
+                                            />
+                                            <div className="absolute inset-0 bg-gradient-to-t from-zinc-900 via-transparent to-black/40"></div>
+                                            <span className="absolute top-4 left-4 px-3 py-1 rounded-full bg-zinc-950/85 backdrop-blur-md border border-white/15 text-[10px] font-mono text-emerald-400 font-semibold">
+                                                {item.category}
+                                            </span>
+                                        </div>
+
+                                        <div className="p-6 flex-grow flex flex-col justify-between">
+                                            <div>
+                                                <h4 className="text-2xl font-black tracking-tight text-white mb-1">{item.name}</h4>
+                                                <p className="text-emerald-400 font-mono text-[11px] mb-3">{item.stack}</p>
+                                                <p className="text-zinc-300 text-xs leading-relaxed mb-5">
+                                                    {item.desc}
+                                                </p>
+                                            </div>
+
+                                            <div className="flex gap-2 pt-3 border-t border-white/10">
+                                                <button
+                                                    onClick={() => setActiveModalItem(item)}
+                                                    className="flex-1 bg-white/10 hover:bg-white/20 text-white py-3 rounded-xl font-bold uppercase tracking-wider text-[10px] transition-colors flex items-center justify-center gap-1.5"
+                                                >
+                                                    <Icon name="layers" size={13} /> Arquitetura & Telas
+                                                </button>
+                                                <a 
+                                                    href={item.link}
+                                                    target="_blank"
+                                                    rel="noopener noreferrer"
+                                                    className="px-4 bg-emerald-500 hover:bg-emerald-400 text-zinc-950 py-3 rounded-xl font-extrabold uppercase tracking-wider text-[10px] transition-colors flex items-center justify-center gap-1.5"
+                                                >
+                                                    Abrir <Icon name="external-link" size={13} />
+                                                </a>
+                                            </div>
+                                        </div>
+                                    </div>
+                                ))}
+                            </div>
+                        </div>
+                    </section>
+
+                    {/* --- SEÇÃO 3: ARQUITETURA, DIAGRAMAS, CERTIFICADOS & LABS --- */}
+                    <section id="architecture-labs" className="py-24 sm:py-32 px-6 max-w-7xl mx-auto border-b border-zinc-200/80">
+                        <div className="flex flex-col md:flex-row justify-between items-start md:items-end mb-14 gap-6">
+                            <div>
+                                <span className="text-emerald-600 font-mono text-xs font-bold uppercase tracking-[0.35em] block mb-3">System Design, Certificações & Extensão</span>
+                                <h2 className="text-4xl sm:text-5xl font-serif tracking-tight text-zinc-950">
+                                    Diagramas, Certificados <br/>& <span className="italic font-normal">Laboratório Prático.</span>
+                                </h2>
+                            </div>
+                            <a 
+                                href={ARTIGO_PDF} 
+                                target="_blank" 
+                                rel="noopener noreferrer"
+                                className="inline-flex items-center gap-2.5 px-5 py-3.5 rounded-2xl bg-zinc-950 text-white hover:bg-emerald-600 font-bold text-xs uppercase tracking-wider transition-all shadow-lg"
+                            >
+                                <Icon name="file-text" size={16} /> Ler Artigo Científico (PDF)
+                            </a>
+                        </div>
+
+                        {/* Grid de Diagramas Reais */}
+                        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-14">
+                            {architectureDiagrams.map((diag, idx) => (
+                                <div 
+                                    key={idx} 
+                                    onClick={() => window.open(diag.img, '_blank')}
+                                    className="group bg-white border border-zinc-200 rounded-2xl overflow-hidden shadow-md hover:shadow-xl transition-all cursor-zoom-in"
+                                >
+                                    <div className="aspect-video bg-zinc-900 overflow-hidden relative">
+                                        <img src={diag.img} alt={diag.title} className="w-full h-full object-cover grayscale group-hover:grayscale-0 group-hover:scale-105 transition-all duration-500" />
+                                        <span className="absolute bottom-2 right-2 px-2.5 py-1 rounded-lg bg-black/80 text-white text-[9px] font-mono flex items-center gap-1">
+                                            <Icon name="maximize-2" size={10} /> Ampliar
+                                        </span>
+                                    </div>
+                                    <div className="p-5">
+                                        <h4 className="font-bold text-sm text-zinc-900 mb-1">{diag.title}</h4>
+                                        <p className="text-xs text-zinc-500 leading-relaxed">{diag.desc}</p>
+                                    </div>
+                                </div>
+                            ))}
+                        </div>
+
+                        {/* NOVA SUBSEÇÃO: CERTIFICAÇÕES OFICIAIS (UX DESIGN, PROJECT MANAGEMENT, PYTHON, IBM DATA) */}
+                        <div className="mb-14">
+                            <div className="mb-6">
+                                <span className="text-emerald-600 font-mono text-[11px] font-bold uppercase tracking-[0.25em] block mb-1">Formações Validadas</span>
+                                <h3 className="text-2xl sm:text-3xl font-serif text-zinc-950">Certificações em UX Design, Gestão de Projetos & Engenharia</h3>
+                            </div>
+
+                            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                                {certificationsList.map((cert, cIdx) => (
+                                    <div key={cIdx} className="p-6 rounded-3xl bg-white border border-zinc-200/90 shadow-lg flex flex-col justify-between">
+                                        <div>
+                                            <span className="inline-block px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 font-mono text-[10px] font-bold uppercase mb-3">
+                                                {cert.issuer}
+                                            </span>
+                                            <h4 className="text-lg sm:text-xl font-bold text-zinc-900 mb-2">{cert.title}</h4>
+                                            <p className="text-xs sm:text-sm text-zinc-600 leading-relaxed mb-5">{cert.desc}</p>
+                                        </div>
+
+                                        <div className={`grid gap-2.5 ${cert.images.length === 1 ? 'grid-cols-1' : cert.images.length <= 3 ? 'grid-cols-3' : 'grid-cols-3 sm:grid-cols-6'}`}>
+                                            {cert.images.map((imgItem, iIdx) => (
+                                                <div 
+                                                    key={iIdx}
+                                                    onClick={() => window.open(imgItem.src, '_blank')}
+                                                    className="group/cert relative aspect-video rounded-xl overflow-hidden bg-zinc-900 border border-zinc-200 cursor-zoom-in shadow-sm"
+                                                    title={`Clique para ampliar: ${imgItem.label}`}
+                                                >
+                                                    <img src={imgItem.src} alt={imgItem.label} className="w-full h-full object-cover group-hover/cert:scale-105 transition-transform duration-300" />
+                                                    <span className="absolute bottom-0 inset-x-0 bg-black/75 text-white text-[8px] font-mono px-1.5 py-0.5 truncate text-center">
+                                                        {imgItem.label}
+                                                    </span>
+                                                </div>
+                                            ))}
+                                        </div>
+                                    </div>
+                                ))}
+                            </div>
+                        </div>
+
+                        {/* Cards de Laboratório & Extensão */}
+                        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                            <div className="p-6 sm:p-8 rounded-3xl bg-white border border-zinc-200/90 shadow-lg flex flex-col justify-between">
+                                <div>
+                                    <div className="flex items-center justify-between gap-2 mb-3">
+                                        <span className="px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 font-mono text-[10px] font-bold uppercase">Extensão Universitária</span>
+                                        <span className="text-[11px] font-mono text-zinc-400">CIEP 271</span>
+                                    </div>
+                                    <h3 className="text-xl sm:text-2xl font-bold text-zinc-900 mb-2">Oficina Prática de UX Design, Wireframing & Front-End</h3>
+                                    <p className="text-xs sm:text-sm text-zinc-600 leading-relaxed mb-5">
+                                        Workshop hands-on ministrado para estudantes do Ensino Médio no Colégio CIEP 271 José Bonifácio Tassara, guiando jovens da prototipação colaborativa à construção de páginas web funcionais.
+                                    </p>
+                                </div>
+                                <div className="grid grid-cols-3 gap-2.5">
+                                    <img onClick={() => window.open('/midias/project_ux/ux/fotos_extensão/perfil1.jpeg', '_blank')} src="/midias/project_ux/ux/fotos_extensão/perfil1.jpeg" alt="Oficina CIEP 1" className="aspect-video object-cover rounded-xl cursor-zoom-in hover:opacity-90 border border-zinc-200" />
+                                    <img onClick={() => window.open('/midias/project_ux/ux/fotos_extensão/perfil2.jpeg', '_blank')} src="/midias/project_ux/ux/fotos_extensão/perfil2.jpeg" alt="Oficina CIEP 2" className="aspect-video object-cover rounded-xl cursor-zoom-in hover:opacity-90 border border-zinc-200" />
+                                    <img onClick={() => window.open('/midias/project_ux/ux/fotos_extensão/apresentação2.jpeg', '_blank')} src="/midias/project_ux/ux/fotos_extensão/apresentação2.jpeg" alt="Oficina CIEP 3" className="aspect-video object-cover rounded-xl cursor-zoom-in hover:opacity-90 border border-zinc-200" />
+                                </div>
+                            </div>
+
+                            <div className="p-6 sm:p-8 rounded-3xl bg-white border border-zinc-200/90 shadow-lg flex flex-col justify-between">
+                                <div>
+                                    <div className="flex items-center justify-between gap-2 mb-3">
+                                        <span className="px-3 py-1 rounded-full bg-zinc-100 text-zinc-800 font-mono text-[10px] font-bold uppercase">Python & Lógica</span>
+                                        <span className="text-[11px] font-mono text-zinc-400">Jupyter Notebook</span>
+                                    </div>
+                                    <h3 className="text-xl sm:text-2xl font-bold text-zinc-900 mb-2">Maratona de 100 Algoritmos & Estruturas de Dados</h3>
+                                    <p className="text-xs sm:text-sm text-zinc-600 leading-relaxed mb-5">
+                                        Resolução intensiva de problemas no Jupyter Notebook (simuladores de caixa eletrônico, geradores criptográficos, APIs assíncronas e análise de dados), consolidando raciocínio algorítmico.
+                                    </p>
+                                </div>
+                                <div className="grid grid-cols-3 gap-2.5">
+                                    <img onClick={() => window.open('/midias/project_codes/python/exerc_py1.png', '_blank')} src="/midias/project_codes/python/exerc_py1.png" alt="Exercício Python 1" className="aspect-video object-cover rounded-xl cursor-zoom-in hover:opacity-90 border border-zinc-200" />
+                                    <img onClick={() => window.open('/midias/project_codes/python/exer_py2.png', '_blank')} src="/midias/project_codes/python/exer_py2.png" alt="Exercício Python 2" className="aspect-video object-cover rounded-xl cursor-zoom-in hover:opacity-90 border border-zinc-200" />
+                                    <img onClick={() => window.open('/midias/project_codes/python/exerc_py3.png', '_blank')} src="/midias/project_codes/python/exerc_py3.png" alt="Exercício Python 3" className="aspect-video object-cover rounded-xl cursor-zoom-in hover:opacity-90 border border-zinc-200" />
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+
+                    {/* --- SEÇÃO 4: CREDENCIAIS, STACK & CONTATO DIRETO --- */}
+                    <section id="credentials" className="py-24 sm:py-32 px-6 max-w-7xl mx-auto">
+                        <div className="grid lg:grid-cols-2 gap-16 items-center">
+                            <div>
+                                <span className="text-emerald-600 font-mono text-xs font-bold uppercase tracking-[0.3em] block mb-3">Autoridade Técnica</span>
+                                <h2 className="text-4xl sm:text-5xl font-serif mb-10 tracking-tight text-zinc-950">
+                                    Arquitetura, Código <br/>& <span className="italic font-normal">Conexão Direta.</span>
+                                </h2>
+
+                                <div className="space-y-8">
+                                    <div className="flex gap-5">
+                                        <div className="w-14 h-14 bg-white shadow-lg border border-zinc-100 rounded-2xl flex items-center justify-center text-emerald-600 shrink-0">
+                                            <Icon name="layers" />
+                                        </div>
+                                        <div>
+                                            <h4 className="font-bold text-lg text-zinc-900 mb-1">Stack Principal</h4>
+                                            <p className="text-zinc-500 text-sm leading-relaxed">
+                                                Next.js, React, TypeScript, Node.js, Python, SQL (PostgreSQL / Supabase / SQLite / MySQL), Prisma, Docker, Git/GitHub, n8n, LLMs e Figma.
+                                            </p>
+                                        </div>
+                                    </div>
+
+                                    <div className="flex gap-5">
+                                        <div className="w-14 h-14 bg-white shadow-lg border border-zinc-100 rounded-2xl flex items-center justify-center text-emerald-600 shrink-0">
+                                            <Icon name="award" />
+                                        </div>
+                                        <div>
+                                            <h4 className="font-bold text-lg text-zinc-900 mb-1">Formação & Certificações Oficiais</h4>
+                                            <p className="text-zinc-500 text-sm leading-relaxed">
+                                                Engenharia de Software (6º Período — UNOPAR) • Certificações Google em UX Design, Project Management e Data Analytics • IBM Data Analytics.
+                                            </p>
+                                        </div>
+                                    </div>
+
+                                    <div className="flex gap-5">
+                                        <div className="w-14 h-14 bg-white shadow-lg border border-zinc-100 rounded-2xl flex items-center justify-center text-emerald-600 shrink-0">
+                                            <Icon name="map-pin" />
+                                        </div>
+                                        <div>
+                                            <h4 className="font-bold text-lg text-zinc-900 mb-1">Base & Atuação</h4>
+                                            <p className="text-zinc-500 text-sm leading-relaxed">
+                                                Conceição de Macabu – RJ • Disponível para atuação Remota (Brasil & Internacional) ou Híbrida.
+                                            </p>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                {/* Redes Sociais (LinkedIn e GitHub com SVG garantido) */}
+                                <div className="mt-12 flex flex-wrap items-center gap-3">
+                                    <a 
+                                        href="https://www.linkedin.com/in/jn-tito-neto-742385126"
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        aria-label="LinkedIn"
+                                        className="inline-flex items-center gap-2.5 px-5 py-3.5 border border-zinc-200 bg-white rounded-2xl hover:border-emerald-500 hover:bg-emerald-50/40 text-zinc-900 font-bold text-xs uppercase tracking-wider transition-all shadow-sm"
+                                    >
+                                        <LinkedInSVG size={18} />
+                                        <span>LinkedIn</span>
+                                    </a>
+                                    <a 
+                                        href="https://github.com/Magneto1000"
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        aria-label="GitHub"
+                                        className="inline-flex items-center gap-2.5 px-5 py-3.5 border border-zinc-200 bg-white rounded-2xl hover:border-emerald-500 hover:bg-emerald-50/40 text-zinc-900 font-bold text-xs uppercase tracking-wider transition-all shadow-sm"
+                                    >
+                                        <GitHubSVG size={18} />
+                                        <span>GitHub</span>
+                                    </a>
+                                </div>
+                            </div>
+
+                            {/* Card Visual de Resumo Executivo */}
+                            <div className="rounded-[2.5rem] overflow-hidden shadow-2xl relative border-8 border-white bg-zinc-950 text-white p-8 sm:p-12 flex flex-col justify-between min-h-[460px]">
+                                <div className="absolute inset-0 bg-[url('https://images.unsplash.com/photo-1518770660439-4636190af475?q=80&w=1740&auto=format&fit=crop')] bg-cover bg-center opacity-20"></div>
+                                <div className="relative z-10">
+                                    <span className="px-3 py-1 rounded-full bg-emerald-500/20 border border-emerald-400/30 text-emerald-300 font-mono text-[10px] uppercase tracking-widest">
+                                        Disponível para Projetos & Posições
+                                    </span>
+                                    <h3 className="text-3xl sm:text-4xl font-serif mt-6 leading-snug">
+                                        "Não basta escrever código; é preciso construir o <span className="italic text-emerald-400">produto certo</span> com velocidade e arquitetura."
+                                    </h3>
+                                </div>
+
+                                <div className="relative z-10 pt-8 mt-8 border-t border-white/15 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                                    <div>
+                                        <p className="text-xs font-mono text-zinc-400">E-mail direto</p>
+                                        <p className="text-sm font-bold text-white">magnetotito@gmail.com</p>
+                                    </div>
+                                    <div className="flex flex-wrap gap-2">
+                                        <a 
+                                            href={CURRICULO_GERAL} 
+                                            target="_blank" 
+                                            rel="noopener noreferrer"
+                                            className="px-4 py-3 rounded-xl bg-white text-zinc-950 font-extrabold text-[10px] uppercase tracking-wider hover:bg-emerald-400 transition-colors text-center"
+                                        >
+                                            CV Product / Dev
+                                        </a>
+                                        <a 
+                                            href={CURRICULO_CX} 
+                                            target="_blank" 
+                                            rel="noopener noreferrer"
+                                            className="px-4 py-3 rounded-xl bg-white/10 text-white border border-white/20 font-extrabold text-[10px] uppercase tracking-wider hover:bg-white/20 transition-colors text-center"
+                                        >
+                                            CV Suporte / CX
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+
+                    {/* --- FOOTER --- */}
+                    <footer className="py-16 bg-white border-t border-zinc-200/70">
+                        <div className="max-w-7xl mx-auto px-6 flex flex-col md:flex-row justify-between items-center gap-8">
+                            <div className="text-center md:text-left">
+                                <h2 className="text-2xl font-extrabold tracking-tighter uppercase mb-2 text-zinc-950">Juraci Tito Neto.</h2>
+                                <p className="text-zinc-500 text-xs italic">Product Builder • AI & Full-Stack Software Engineer</p>
+                            </div>
+                            <div className="flex flex-wrap justify-center gap-6 text-[10px] font-bold tracking-[0.2em] uppercase text-zinc-500">
+                                <button onClick={() => scrollTo('product-process')} className="hover:text-emerald-600 transition-colors">Product & CX</button>
+                                <button onClick={() => scrollTo('shipped-builds')} className="hover:text-emerald-600 transition-colors">Builds</button>
+                                <button onClick={() => scrollTo('architecture-labs')} className="hover:text-emerald-600 transition-colors">Certificados</button>
+                                <button onClick={() => scrollTo('credentials')} className="hover:text-emerald-600 transition-colors">Contato</button>
+                            </div>
+                            <div className="text-center md:text-right">
+                                <p className="text-[10px] text-zinc-400 uppercase tracking-widest mb-1">Architected by</p>
+                                <a href="https://uup-site.vercel.app/" target="_blank" rel="noopener noreferrer" className="text-sm font-extrabold text-zinc-900">
+                                    UUP <span className="text-emerald-600">SOFTWARE SOLUTIONS</span>
+                                </a>
+                            </div>
+                        </div>
+                    </footer>
+
+                    {/* ================= MODAL DE DETALHE TÉCNICO & TELAS DO PROJETO ================= */}
+                    {activeModalItem && (
+                        <div 
+                            onClick={() => setActiveModalItem(null)}
+                            className="fixed inset-0 bg-zinc-950/85 backdrop-blur-md z-[230] flex items-center justify-center p-4 sm:p-6"
+                        >
+                            <div 
+                                onClick={(e) => e.stopPropagation()}
+                                className="w-full max-w-3xl max-h-[88dvh] overflow-y-auto bg-zinc-900 border border-white/15 rounded-3xl p-6 sm:p-8 text-white shadow-2xl"
+                            >
+                                <div className="flex items-start justify-between gap-4 pb-4 mb-5 border-b border-white/10">
+                                    <div>
+                                        <span className="font-mono text-[10px] uppercase tracking-widest text-emerald-400 block mb-1">{activeModalItem.category}</span>
+                                        <h3 className="text-2xl sm:text-3xl font-black tracking-tight">{activeModalItem.name}</h3>
+                                        <p className="font-mono text-xs text-zinc-400 mt-1">{activeModalItem.stack}</p>
+                                    </div>
+                                    <button 
+                                        onClick={() => setActiveModalItem(null)} 
+                                        aria-label="Fechar Modal"
+                                        className="w-10 h-10 rounded-xl bg-white/10 hover:bg-white/20 flex items-center justify-center shrink-0"
+                                    >
+                                        <Icon name="x" size={18} />
+                                    </button>
+                                </div>
+
+                                <p className="text-sm text-zinc-200 leading-relaxed mb-6">{activeModalItem.desc}</p>
+
+                                <div className="space-y-2.5 mb-6">
+                                    <span className="font-mono text-[10px] uppercase tracking-widest text-zinc-400 block">Destaques de Engenharia & Produto</span>
+                                    {activeModalItem.highlights.map((h, i) => (
+                                        <div key={i} className="p-3.5 rounded-xl bg-white/[0.04] border border-white/10 text-xs text-zinc-200 leading-relaxed flex items-start gap-2.5">
+                                            <span className="text-emerald-400 font-bold mt-0.5">•</span>
+                                            <span>{h}</span>
+                                        </div>
+                                    ))}
+                                </div>
+
+                                {activeModalItem.screens && activeModalItem.screens.length > 0 && (
+                                    <div className="mb-6">
+                                        <span className="font-mono text-[10px] uppercase tracking-widest text-zinc-400 block mb-3">Capturas de Tela & Evidências (Clique para ampliar)</span>
+                                        <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                                            {activeModalItem.screens.map((sc, sIdx) => (
+                                                <div 
+                                                    key={sIdx} 
+                                                    onClick={() => window.open(sc.src, '_blank')}
+                                                    className="group rounded-xl overflow-hidden bg-black border border-white/10 cursor-zoom-in"
+                                                >
+                                                    <div className="aspect-video overflow-hidden">
+                                                        <img src={sc.src} alt={sc.caption} className="w-full h-full object-cover group-hover:scale-105 transition-transform" />
+                                                    </div>
+                                                    <span className="block text-[10px] font-mono text-zinc-400 text-center py-1.5 px-2 truncate">{sc.caption}</span>
+                                                </div>
+                                            ))}
+                                        </div>
+                                    </div>
+                                )}
+
+                                <div className="flex flex-wrap justify-end gap-3 pt-4 border-t border-white/10">
+                                    <button 
+                                        onClick={() => setActiveModalItem(null)}
+                                        className="px-5 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-bold uppercase tracking-wider"
+                                    >
+                                        Fechar
+                                    </button>
+                                    <a 
+                                        href={activeModalItem.link}
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        className="px-6 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-extrabold text-xs uppercase tracking-wider inline-flex items-center gap-2"
+                                    >
+                                        Acessar em Produção <Icon name="external-link" size={14} />
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    )}
+
+                    {/* ================= JANELA DO CHAT (INTEGRADA AO js/chat.js + WHATSAPP) ================= */}
+                    {chatOpen && (
+                        <div className="fixed inset-x-3 bottom-3 top-14 sm:inset-auto sm:bottom-24 sm:right-6 z-[220] w-auto h-auto sm:w-[430px] sm:h-[580px] sm:max-h-[82dvh] bg-zinc-950/95 backdrop-blur-2xl rounded-3xl border border-white/15 shadow-[0_25px_80px_rgba(0,0,0,0.95)] flex flex-col overflow-hidden text-white">
+                            
+                            <div className="px-4 py-3.5 border-b border-white/10 flex items-center justify-between bg-white/[0.03] shrink-0">
+                                <div className="flex items-center gap-2.5">
+                                    <div className="w-9 h-9 rounded-xl bg-emerald-500/15 border border-emerald-400/30 flex items-center justify-center text-emerald-400">
+                                        <Icon name="bot" size={18} />
+                                    </div>
+                                    <div>
+                                        <h3 className="text-xs font-extrabold uppercase tracking-wider text-white">IA do Tito</h3>
+                                        <span className="flex items-center gap-1.5 text-[10px] text-emerald-400 font-mono">
+                                            <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span> Online agora
+                                        </span>
+                                    </div>
+                                </div>
+
+                                <div className="flex items-center gap-2">
+                                    <button 
+                                        onClick={() => abrirWhatsapp("Olá Tito! Estava conversando com a IA do seu portfólio e gostaria de falar diretamente com você.")}
+                                        className="px-3 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-extrabold text-[10px] uppercase tracking-wider flex items-center gap-1.5 transition-all active:scale-95 shadow-md"
+                                    >
+                                        <Icon name="phone-call" size={12} /> WhatsApp
+                                    </button>
+
+                                    <button 
+                                        onClick={() => setChatOpen(false)} 
+                                        aria-label="Fechar Chat"
+                                        className="w-8 h-8 rounded-xl bg-white/10 hover:bg-white/20 text-zinc-300 hover:text-white flex items-center justify-center transition-all"
+                                    >
+                                        <Icon name="x" size={16} />
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div className="flex-grow p-4 overflow-y-auto space-y-3.5 text-xs sm:text-sm">
+                                {messages.map((msg) => (
+                                    <div key={msg.id} className={`flex flex-col ${msg.sender === "user" ? "items-end" : "items-start"}`}>
+                                        <div className={`flex items-start gap-2.5 max-w-[88%] ${msg.sender === "user" ? "flex-row-reverse" : ""}`}>
+                                            {msg.sender === "ai" && (
+                                                <div className="w-7 h-7 rounded-lg bg-zinc-800 border border-white/10 flex items-center justify-center shrink-0 text-emerald-400 mt-0.5">
+                                                    <Icon name="bot" size={14} />
+                                                </div>
+                                            )}
+                                            <div className={`p-3.5 rounded-2xl leading-relaxed ${
+                                                msg.sender === "user"
+                                                    ? "bg-emerald-500 text-zinc-950 font-medium rounded-tr-sm"
+                                                    : "bg-white/[0.06] border border-white/10 text-zinc-200 rounded-tl-sm"
+                                            }`}>
+                                                <p>
+                                                    {msg.sender === "ai" ? <FormattedMessage text={msg.text} /> : msg.text}
+                                                </p>
+
+                                                {msg.ctaWhatsapp && (
+                                                    <button
+                                                        onClick={() => abrirWhatsapp(`Olá Tito! Perguntei no chat do seu portfólio sobre: "${msg.contextoUsuario || "contato"}". Podemos conversar?`)}
+                                                        className="mt-3 w-full py-2.5 px-3.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-extrabold text-[11px] uppercase tracking-wider flex items-center justify-center gap-2 transition-all shadow-lg"
+                                                    >
+                                                        <Icon name="message-circle" size={15} /> Continuar no WhatsApp
+                                                    </button>
+                                                )}
+                                            </div>
+                                        </div>
+                                    </div>
+                                ))}
+
+                                {isTyping && (
+                                    <div className="flex items-center gap-2 text-zinc-400 text-xs italic pl-9">
+                                        Analisando...
+                                    </div>
+                                )}
+
+                                <div className="flex flex-wrap gap-1.5 pt-2 pl-9">
+                                    <button onClick={() => handleSendMessage("projetos")} className="px-2.5 py-1.5 rounded-lg bg-white/5 hover:bg-white/15 border border-white/10 text-[10px] font-mono uppercase text-zinc-300 transition-all">Projetos</button>
+                                    <button onClick={() => handleSendMessage("skills")} className="px-2.5 py-1.5 rounded-lg bg-white/5 hover:bg-white/15 border border-white/10 text-[10px] font-mono uppercase text-zinc-300 transition-all">Stack & IA</button>
+                                    <button onClick={() => handleSendMessage("experiencia")} className="px-2.5 py-1.5 rounded-lg bg-white/5 hover:bg-white/15 border border-white/10 text-[10px] font-mono uppercase text-zinc-300 transition-all">Suporte & CX</button>
+                                    <button onClick={() => handleSendMessage("contato")} className="px-2.5 py-1.5 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-400/30 text-[10px] font-mono uppercase text-emerald-300 transition-all">Falar no WhatsApp</button>
+                                </div>
+
+                                <div ref={messagesEndRef} />
+                            </div>
+
+                            <form 
+                                onSubmit={(e) => { e.preventDefault(); handleSendMessage(); }}
+                                className="p-3 border-t border-white/10 bg-zinc-950 flex items-center gap-2 shrink-0"
+                            >
+                                <input 
+                                    ref={inputRef}
+                                    type="text"
+                                    value={chatInput}
+                                    onChange={(e) => setChatInput(e.target.value)}
+                                    placeholder="Pergunte sobre projetos, IA, CX, vagas..."
+                                    className="flex-grow bg-white/[0.06] border border-white/15 rounded-xl px-3.5 py-2.5 text-xs sm:text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-emerald-400 transition-colors"
+                                />
+                                <button 
+                                    type="submit"
+                                    aria-label="Enviar Mensagem"
+                                    className="w-10 h-10 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-zinc-950 flex items-center justify-center transition-all active:scale-95 shrink-0"
+                                >
+                                    <Icon name="send" size={16} />
+                                </button>
+                            </form>
+                        </div>
+                    )}
+
+                    {/* ================= BOTÃO FLUTUANTE DO CHAT ================= */}
+                    <div className="fixed bottom-6 right-6 z-[210] flex items-center group">
+                        <span className="hidden md:inline-block mr-3 px-3.5 py-2 rounded-xl bg-zinc-950/90 backdrop-blur-md border border-white/15 text-[11px] font-mono font-bold uppercase tracking-wider text-zinc-200 opacity-0 group-hover:opacity-100 -translate-x-2 group-hover:translate-x-0 transition-all duration-300 pointer-events-none shadow-2xl">
+                            {chatOpen ? "Fechar Chat" : "Chat IA • Tito Neto"}
+                        </span>
+
+                        <button 
+                            onClick={() => setChatOpen((prev) => !prev)}
+                            aria-label="Abrir Chat com IA"
+                            className="relative w-14 h-14 sm:w-16 sm:h-16 bg-zinc-950 hover:bg-zinc-900 text-white border border-white/20 rounded-full flex items-center justify-center shadow-[0_15px_40px_rgba(0,0,0,0.6)] hover:scale-110 active:scale-95 transition-all cursor-pointer"
+                        >
+                            <Icon name={chatOpen ? "x" : "bot"} size={28} className="text-emerald-400" />
+                            {!chatOpen && (
+                                <span className="absolute top-1 right-1 flex h-3 w-3">
+                                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                                    <span className="relative inline-flex rounded-full h-3 w-3 bg-emerald-500"></span>
+                                </span>
+                            )}
+                        </button>
                     </div>
-                </div>
-            
-                <span class="text-[9px] md:text-[10px] text-zinc-400 font-black uppercase tracking-widest block mb-1 md:mb-1.5">Apresentação de Engenharia</span>
-                <h4 class="text-lg md:text-xl font-black text-white uppercase tracking-tight leading-tight">UM POUCO SOBRE COMO PENSO SOBRE GERAR VALOR...</h4>
-                <p class="text-xs md:text-sm text-zinc-400 font-light mt-1.5 md:mt-2 leading-relaxed"></p>
-            </div>
- 
-            <div class="group">
-                <div class="relative w-full aspect-video rounded-2xl overflow-hidden shadow-lg mb-3 border border-white/10 group/slider">
-                    <div id="track-obra-1" class="flex w-full h-full transition-transform duration-500 ease-[cubic-bezier(0.25,1,0.5,1)]">
-                        <div onclick="window.open('midias/project_codes/python/certificado1.png', '_blank')" class="w-full h-full flex-shrink-0 bg-cover bg-center cursor-zoom-in" style="background-image: url('midias/project_codes/python/certificado1.png');"></div>
-                        <div onclick="window.open('midias/project_codes/python/certificado2.png', '_blank')" class="w-full h-full flex-shrink-0 bg-cover bg-center cursor-zoom-in" style="background-image: url('midias/project_codes/python/certificado2.png');"></div>
-                    </div>
-                    <button onclick="window.moveSlider('track-obra-1', -1)" class="absolute left-2 top-1/2 -translate-y-1/2 w-8 h-8 bg-neutral-950/70 hover:bg-neutral-900 text-white rounded-full flex items-center justify-center border border-white/15 z-10">
-                        <i class="fa-solid fa-chevron-left text-xs"></i>
-                    </button>
-                    <button onclick="window.moveSlider('track-obra-1', 1)" class="absolute right-2 top-1/2 -translate-y-1/2 w-8 h-8 bg-neutral-950/70 hover:bg-neutral-900 text-white rounded-full flex items-center justify-center border border-white/15 z-10">
-                        <i class="fa-solid fa-chevron-right text-xs"></i>
-                    </button>
-                </div>
-                <span class="text-[9px] md:text-[10px] text-zinc-400 font-black uppercase tracking-widest block mb-1 md:mb-1.5">Curso de Python</span>
-                <h4 class="text-lg md:text-xl font-black text-white uppercase tracking-tight leading-tight">Programa da Universidade de Michigan: Python for Everybody</h4>
-                <div class="mt-1.5 md:mt-2">
-                    <ul class="list-disc list-inside space-y-2 text-xs sm:text-sm text-zinc-300 marker:text-zinc-400 font-light leading-relaxed">
-                        <li>Lógica de Programação com Python</li>
-                        <li>Criação de algoritmos matemáticos</li>
-                        <li>Manipulação de Listas</li>
-                        <li>Manipulação de Strings</li>
-                    </ul>
-                </div>
-            </div>
 
- 
-            <div class="group">
-                <div class="relative w-full aspect-video rounded-2xl overflow-hidden shadow-lg mb-3 border border-white/10 group/slider">
-                    <div id="track-obra-2" class="flex w-full h-full transition-transform duration-500 ease-[cubic-bezier(0.25,1,0.5,1)]">
-                        <div onclick="window.open('/midias/project_codes/python/python_google_certificated_page-0001.jpg', '_blank')" class="w-full h-full flex-shrink-0 bg-cover bg-center cursor-zoom-in hover:opacity-90 transition-opacity" style="background-image: url('/midias/project_codes/python/python_google_certificated_page-0001.jpg');"></div>
-                    </div>
-                    
-                    <button onclick="window.moveSlider('track-obra-2', -1)" class="absolute left-2 top-1/2 -translate-y-1/2 w-8 h-8 md:w-10 md:h-10 bg-neutral-950/60 hover:bg-neutral-900/90 backdrop-blur-md text-white rounded-full flex items-center justify-center opacity-0 group-hover/slider:opacity-100 transition-all duration-300 active:scale-90 border border-white/10 shadow-lg z-10">
-                        <i class="fa-solid fa-chevron-left text-xs md:text-sm"></i>
-                    </button>
-                    <button onclick="window.moveSlider('track-obra-2', 1)" class="absolute right-2 top-1/2 -translate-y-1/2 w-8 h-8 md:w-10 md:h-10 bg-neutral-950/60 hover:bg-neutral-900/90 backdrop-blur-md text-white rounded-full flex items-center justify-center opacity-0 group-hover/slider:opacity-100 transition-all duration-300 active:scale-90 border border-white/10 shadow-lg z-10">
-                        <i class="fa-solid fa-chevron-right text-xs md:text-sm"></i>
-                    </button>
                 </div>
-            
-                <span class="text-[9px] md:text-[10px] text-zinc-400 font-black uppercase tracking-widest block mb-1 md:mb-1.5">Curso de Python</span>
-                <h4 class="text-lg md:text-xl font-black text-white uppercase tracking-tight leading-tight">PROGRAMA DO GOOGLE PARA O ENSINO E APRENDIZAGEM DE PYTHON</h4>
-                <div class="mt-1.5 md:mt-2">
-                    <ul class="list-disc list-inside space-y-2 text-sm text-zinc-300 marker:text-zinc-400 font-light leading-relaxed">
-                        <li>Lógica de Programação com Python</li>
-                        <li>Manipulação de Strings</li>
-                        <li>Manipulação de variáveis</li>
-                        <li>Programação Orientada a Objetos</li>
-                    </ul>
-                </div>
-            </div>
-            
-          
-            <div class="group">
-                <div class="relative w-full aspect-video rounded-2xl overflow-hidden shadow-lg mb-3 border border-white/10 group/slider">
-                    <div id="track-obra-3" class="flex w-full h-full transition-transform duration-500 ease-[cubic-bezier(0.25,1,0.5,1)]">
-                        <div onclick="window.open('/midias/project_management/Certificado Gerenciamento de Projetos.jpg', '_blank')" class="w-full h-full flex-shrink-0 bg-cover bg-center cursor-zoom-in hover:opacity-90 transition-opacity" style="background-image: url('/midias/project_management/Certificado\ Gerenciamento\ de\ Projetos.jpg');"></div>
-                    </div>
-                    
-                    <button onclick="window.moveSlider('track-obra-3', -1)" class="absolute left-2 top-1/2 -translate-y-1/2 w-8 h-8 md:w-10 md:h-10 bg-neutral-950/60 hover:bg-neutral-900/90 backdrop-blur-md text-white rounded-full flex items-center justify-center opacity-0 group-hover/slider:opacity-100 transition-all duration-300 active:scale-90 border border-white/10 shadow-lg z-10">
-                        <i class="fa-solid fa-chevron-left text-xs md:text-sm"></i>
-                    </button>
-                    <button onclick="window.moveSlider('track-obra-3', 1)" class="absolute right-2 top-1/2 -translate-y-1/2 w-8 h-8 md:w-10 md:h-10 bg-neutral-950/60 hover:bg-neutral-900/90 backdrop-blur-md text-white rounded-full flex items-center justify-center opacity-0 group-hover/slider:opacity-100 transition-all duration-300 active:scale-90 border border-white/10 shadow-lg z-10">
-                        <i class="fa-solid fa-chevron-right text-xs md:text-sm"></i>
-                    </button>
-                </div>
-            
-                <span class="text-[9px] md:text-[10px] text-zinc-400 font-black uppercase tracking-widest block mb-1 md:mb-1.5">Formação de Project Management/Product Owner</span>
-                <h4 class="text-lg md:text-xl font-black text-white uppercase tracking-tight leading-tight">PROGRAMA DE FORMAÇÃO DO GOOGLE DE PROJECT MANAGEMENT/PROJECT OWNER</h4>
-                <div class="mt-1.5 md:mt-2">
-                    <ul class="list-disc list-inside space-y-2 text-sm text-zinc-300 marker:text-zinc-400 font-light leading-relaxed">
-                        <li>Fundamentos do Gerenciamento de projetos</li>
-                        <li>Início do projeto: Como Começar um Projeto bem-sucedido</li>
-                        <li>Planejamento de Projetos: Como reunir tudo</li>
-                        <li>Execução do projeto: Como executar o projeto</li>
-                        <li>Gerenciamento de Projetos Agile</li>
-                        <li>Projeto final: Aplicação do gerenciamento de projetos no mundo real</li>
-                    </ul>
-                </div>
-            </div>
-            
- 
-            <div class="group">
-                <div class="relative w-full aspect-video rounded-2xl overflow-hidden shadow-lg mb-3 border border-white/10 group/slider">
-                    <div id="track-obra-4" class="flex w-full h-full transition-transform duration-500 ease-[cubic-bezier(0.25,1,0.5,1)]">
-                        <div onclick="window.open('/midias/blog_my/area_principal.jpeg', '_blank')" class="w-full h-full flex-shrink-0 bg-cover bg-center cursor-zoom-in hover:opacity-90 transition-opacity" style="background-image: url('/midias/blog_my/area_principal.jpeg');"></div>
-                        <div onclick="window.open('/midias/blog_my/tela_user.jpeg', '_blank')" class="w-full h-full flex-shrink-0 bg-cover bg-center cursor-zoom-in hover:opacity-90 transition-opacity" style="background-image: url('/midias/blog_my/tela_user.jpeg');"></div>
-                        <div onclick="window.open('/midias/blog_my/tela_2.jpeg', '_blank')" class="w-full h-full flex-shrink-0 bg-cover bg-center cursor-zoom-in hover:opacity-90 transition-opacity" style="background-image: url('/midias/blog_my/tela_2.jpeg');"></div>
-                        <div onclick="window.open('/midias/blog_my/edit_created.jpeg', '_blank')" class="w-full h-full flex-shrink-0 bg-cover bg-center cursor-zoom-in hover:opacity-90 transition-opacity" style="background-image: url('/midias/blog_my/edit_created.jpeg');"></div>
-                        <div onclick="window.open('/midias/blog_my/tela_login.jpeg', '_blank')" class="w-full h-full flex-shrink-0 bg-cover bg-center cursor-zoom-in hover:opacity-90 transition-opacity" style="background-image: url('/midias/blog_my/tela_login.jpeg');"></div>
-                    </div>
-                    
-                    <button onclick="window.moveSlider('track-obra-4', -1)" class="absolute left-2 top-1/2 -translate-y-1/2 w-8 h-8 md:w-10 md:h-10 bg-neutral-950/60 hover:bg-neutral-900/90 backdrop-blur-md text-white rounded-full flex items-center justify-center opacity-0 group-hover/slider:opacity-100 transition-all duration-300 active:scale-90 border border-white/10 shadow-lg z-10">
-                        <i class="fa-solid fa-chevron-left text-xs md:text-sm"></i>
-                    </button>
-                    <button onclick="window.moveSlider('track-obra-4', 1)" class="absolute right-2 top-1/2 -translate-y-1/2 w-8 h-8 md:w-10 md:h-10 bg-neutral-950/60 hover:bg-neutral-900/90 backdrop-blur-md text-white rounded-full flex items-center justify-center opacity-0 group-hover/slider:opacity-100 transition-all duration-300 active:scale-90 border border-white/10 shadow-lg z-10">
-                        <i class="fa-solid fa-chevron-right text-xs md:text-sm"></i>
-                    </button>
-                </div>
-            
-                <span class="text-[9px] md:text-[10px] text-zinc-400 font-black uppercase tracking-widest block mb-1 md:mb-1.5">REPOSITÓRIO PRÓPRIO COM AUTENTICAÇÃO</span>
-                <h4 class="text-lg md:text-xl font-black text-white uppercase tracking-tight leading-tight">MINHA PRÓPRIA PÁGINA DE ARTIGOS E PROPOSTAS</h4>
-                <div class="mt-1.5 md:mt-2">
-                    <ul class="list-disc list-inside space-y-2 text-sm text-zinc-300 marker:text-zinc-400 font-light leading-relaxed">
-                        <li>Banco de Dados (SQL no Supabase)</li>
-                        <li>Next.js</li>
-                        <li>TypeScript</li>
-                        <li>Sistema de Autenticação</li>
-                    </ul>
-                </div>
-                <p class="mt-2 text-xs sm:text-sm text-zinc-300">
-                    Faça uma visitinha: <a href="https://meu-blog-jade.vercel.app" target="_blank" rel="noopener noreferrer" class="text-zinc-200 hover:text-white underline font-semibold transition-colors pointer-events-auto cursor-pointer inline-flex items-center gap-1">JN Tito Neto Blog <i class="fa-solid fa-arrow-up-right-from-square text-[9px]"></i></a>
-                </p>
-            </div>
- 
-            <div class="group">
-                <div class="relative w-full aspect-video rounded-2xl overflow-hidden shadow-lg mb-3 border border-white/10 group/slider">
-                    <div id="track-obra-5" class="flex w-full h-full transition-transform duration-500 ease-[cubic-bezier(0.25,1,0.5,1)]">
-                        <div onclick="window.open('/midias/Data Analytcs/ibm_data_certificated1_page-0001.jpg', '_blank')" class="w-full h-full flex-shrink-0 bg-cover bg-center cursor-zoom-in hover:opacity-90 transition-opacity" style="background-image: url('/midias/Data Analytcs/ibm_data_certificated1_page-0001.jpg');"></div>
-                        <div onclick="window.open('/midias/Data Analytcs/ibm_data_analytcs2_page-0001.jpg', '_blank')" class="w-full h-full flex-shrink-0 bg-cover bg-center cursor-zoom-in hover:opacity-90 transition-opacity" style="background-image: url('/midias/Data Analytcs/ibm_data_analytcs2_page-0001.jpg');"></div>
-                    </div>
-                    
-                    <button onclick="window.moveSlider('track-obra-5', -1)" class="absolute left-2 top-1/2 -translate-y-1/2 w-8 h-8 md:w-10 md:h-10 bg-neutral-950/60 hover:bg-neutral-900/90 backdrop-blur-md text-white rounded-full flex items-center justify-center opacity-0 group-hover/slider:opacity-100 transition-all duration-300 active:scale-90 border border-white/10 shadow-lg z-10">
-                        <i class="fa-solid fa-chevron-left text-xs md:text-sm"></i>
-                    </button>
-                    <button onclick="window.moveSlider('track-obra-5', 1)" class="absolute right-2 top-1/2 -translate-y-1/2 w-8 h-8 md:w-10 md:h-10 bg-neutral-950/60 hover:bg-neutral-900/90 backdrop-blur-md text-white rounded-full flex items-center justify-center opacity-0 group-hover/slider:opacity-100 transition-all duration-300 active:scale-90 border border-white/10 shadow-lg z-10">
-                        <i class="fa-solid fa-chevron-right text-xs md:text-sm"></i>
-                    </button>
-                </div>
-            
-                <span class="text-[9px] md:text-[10px] text-zinc-400 font-black uppercase tracking-widest block mb-1 md:mb-1.5">Curso na Área de Análise de Dados</span>
-                <h4 class="text-lg md:text-xl font-black text-white uppercase tracking-tight leading-tight">FORMAÇÃO DE ANÁLISE DE DADOS DA IBM</h4>
-                <div class="mt-1.5 md:mt-2">
-                    <ul class="list-disc list-inside space-y-2 text-sm text-zinc-300 marker:text-zinc-400 font-light leading-relaxed">
-                        <li>Análise de Dados (Tratamento de Dados)</li>
-                        <li>Manipulação de Dados com Python e R</li>
-                        <li>Uso de Bibliotecas Python para tratar dados</li>
-                    </ul>
-                </div>
-            </div>
-            
-    <!--
-            <div class="group">
-                <div onclick="window.open('https://images.unsplash.com/photo-1573166364266-356ef04ae798?q=80&w=1920', '_blank')" 
-                     class="w-full aspect-video bg-cover bg-center rounded-2xl overflow-hidden shadow-lg mb-3 border border-white/10 cursor-zoom-in hover:opacity-90 transition-opacity grayscale contrast-125" 
-                     style="background-image: url('https://images.unsplash.com/photo-1573166364266-356ef04ae798?q=80&w=869&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D');">
-                </div>
-                
-                <span class="text-[9px] md:text-[10px] text-zinc-400 font-black uppercase tracking-widest block mb-1 md:mb-1.5">Alguns sites criados para clientes</span>
-                <h4 class="text-lg md:text-xl font-black text-white uppercase tracking-tight leading-tight">PÁGINAS CRIADAS COM HTML, CSS E JAVASCRIPT A PARTIR DO PROCESSOS DE DESIGN THINKING ACELERADOS POR IA</h4>
-                <p class="text-xs md:text-sm text-zinc-400 font-light mt-1.5 md:mt-2 leading-relaxed"></p>
-                
-                <ul class="space-y-3 text-zinc-300 text-xs sm:text-sm md:text-base font-light text-left">
-                    <li class="leading-relaxed">
-                        Página criada estilo Landing Page para uma loja de roupas e salão de beleza. Visite o site: <a href="https://sites-clientes-six.vercel.app/" target="_blank" rel="noopener noreferrer" class="text-zinc-200 hover:text-white underline font-semibold transition-colors pointer-events-auto cursor-pointer inline-flex items-center gap-1">Livia Modas <i class="fa-solid fa-arrow-up-right-from-square text-[9px]"></i></a> Loja e Salão de Beleza integrados para atender todas as demandas.
-                    </li>
-                    <li class="leading-relaxed">
-                        Site no estilo Landing Page interativo e institucional para uma empresa de impermeabilização. Visite o site: <a href="https://tito-impermeabilizacao.vercel.app/" target="_blank" rel="noopener noreferrer" class="text-zinc-200 hover:text-white underline font-semibold transition-colors pointer-events-auto cursor-pointer">Impermeabilização <i class="fa-solid fa-arrow-up-right-from-square text-[9px]"></i></a>.
-                    </li>
-                    <li class="leading-relaxed">
-                        Site Institucional para captação de clientes de uma empresa de Engenharia Civil. Visite o site: <a href="https://ma-construcoes.vercel.app/" target="_blank" class="text-zinc-200 hover:text-white underline font-semibold transition-colors pointer-events-auto cursor-pointer">M.A Construções <i class="fa-solid fa-arrow-up-right-from-square text-[9px]"></i></a>.
-                    </li>
-                    <li class="leading-relaxed">
-                        Site estilo Landing Page para a minha startup de Projetos de Inserção Virtual de Pequenas e Médias empresas. Visite o site: <a href="https://uup-site.vercel.app/" target="_blank" class="text-zinc-200 hover:text-white underline font-semibold transition-colors pointer-events-auto cursor-pointer">UUP Software Solutions <i class="fa-solid fa-arrow-up-right-from-square text-[9px]"></i></a>.
-                    </li>
-                </ul>
-            </div>
-        -->        
-         
-            <div class="group">
-                <div class="relative w-full aspect-video rounded-2xl overflow-hidden shadow-lg mb-3 border border-white/10 group/slider">
-                    <div id="track-obra-6" class="flex w-full h-full transition-transform duration-500 ease-[cubic-bezier(0.25,1,0.5,1)]">
-                        <img src="/midias/project_ux/ux/Certificados/certificado_1_page-0001.jpg" 
-                             alt="Certificado UX 1" 
-                             onclick="window.open(this.src, '_blank')"
-                             class="w-full h-full flex-shrink-0 object-cover cursor-zoom-in hover:opacity-90 transition-opacity" />
-            
-                        <img src="/midias/project_ux/ux/Certificados/certificado_2_page-0001.jpg" 
-                             alt="Certificado UX 2" 
-                             onclick="window.open(this.src, '_blank')"
-                             class="w-full h-full flex-shrink-0 object-cover cursor-zoom-in hover:opacity-90 transition-opacity" />
-            
-                        <img src="/midias/project_ux/ux/Certificados/certificado_3_page-0001.jpg" 
-                             alt="Certificado UX 3" 
-                             onclick="window.open(this.src, '_blank')"
-                             class="w-full h-full flex-shrink-0 object-cover cursor-zoom-in hover:opacity-90 transition-opacity" />
-            
-                        <img src="/midias/project_ux/ux/Certificados/certificado_4_page-0001.jpg" 
-                             alt="Certificado UX 4" 
-                             onclick="window.open(this.src, '_blank')"
-                             class="w-full h-full flex-shrink-0 object-cover cursor-zoom-in hover:opacity-90 transition-opacity" />
-            
-                        <img src="/midias/project_ux/ux/Certificados/certificado_5_page-0001.jpg" 
-                             alt="Certificado UX 5" 
-                             onclick="window.open(this.src, '_blank')"
-                             class="w-full h-full flex-shrink-0 object-cover cursor-zoom-in hover:opacity-90 transition-opacity" />
+            );
+        };
 
-                        <img src="/midias/project_ux/ux/Certificados/certificado_6_page-0001.jpg" 
-                             alt="Certificado UX 6" 
-                             onclick="window.open(this.src, '_blank')"
-                             class="w-full h-full flex-shrink-0 object-cover cursor-zoom-in hover:opacity-90 transition-opacity" />
-                    </div>
-            
-                    <button onclick="window.moveSlider('track-obra-6', -1)" class="absolute left-2 top-1/2 -translate-y-1/2 w-8 h-8 md:w-10 md:h-10 bg-neutral-950/60 hover:bg-neutral-900/90 backdrop-blur-md text-white rounded-full flex items-center justify-center opacity-0 group-hover/slider:opacity-100 transition-all duration-300 active:scale-90 border border-white/10 shadow-lg z-10">
-                        <i class="fa-solid fa-chevron-left text-xs md:text-sm"></i>
-                    </button>
-                    <button onclick="window.moveSlider('track-obra-6', 1)" class="absolute right-2 top-1/2 -translate-y-1/2 w-8 h-8 md:w-10 md:h-10 bg-neutral-950/60 hover:bg-neutral-900/90 backdrop-blur-md text-white rounded-full flex items-center justify-center opacity-0 group-hover/slider:opacity-100 transition-all duration-300 active:scale-90 border border-white/10 shadow-lg z-10">
-                        <i class="fa-solid fa-chevron-right text-xs md:text-sm"></i>
-                    </button>
-                </div>
-            
-                <span class="text-[9px] md:text-[10px] text-zinc-400 font-black uppercase tracking-widest block mb-1 md:mb-1.5">UX/UI DESIGN</span>
-                <h4 class="text-lg md:text-xl font-black text-white uppercase tracking-tight leading-tight">FORMAÇÃO COMPLETA DE UX DESIGN PELO GOOGLE</h4>
-                <p class="text-xs md:text-sm text-zinc-400 font-light mt-1.5 md:mt-2 leading-relaxed">
-                    Criação de produtos centrados no usuário: Design Thinking e outros frameworks, Sprints de Design, Pesquisas, Design de Interação, Auditoria Competitiva, Storyboards e Testes de Usabilidade.
-                </p>
-            </div>
-        </div>
-    </div>
-        
-<!-- ================= BOTÃO FLUTUANTE DE CHAT ================= -->
-    <div class="fixed bottom-6 right-6 z-40 flex items-center group pointer-events-auto">
-        <!-- Tooltip elegante (aparece no hover em telas médias/grandes) -->
-        <span class="hidden md:inline-block mr-3 px-3 py-1.5 rounded-xl bg-neutral-900/90 backdrop-blur-md border border-white/10 text-[11px] font-bold uppercase tracking-wider text-zinc-300 opacity-0 group-hover:opacity-100 -translate-x-2 group-hover:translate-x-0 transition-all duration-300 pointer-events-none shadow-xl">
-            
-        </span>
-<!-- ================= BOTÃO FLUTUANTE DO CHATBOT ================= -->
-    <div class="fixed bottom-6 right-6 z-40 flex items-center group pointer-events-auto">
-        <!-- Tooltip elegante (aparece no hover) -->
-        <span class="hidden md:inline-block mr-3 px-3.5 py-1.5 rounded-xl bg-neutral-900/95 backdrop-blur-md border border-white/10 text-[11px] font-bold uppercase tracking-wider text-zinc-300 opacity-0 group-hover:opacity-100 -translate-x-2 group-hover:translate-x-0 transition-all duration-300 pointer-events-none shadow-2xl">
-            
-        </span>
-
-<!-- ================= JANELA FLUTUANTE DO CHAT ================= -->
-     <!-- ================= JANELA DO CHAT (FULLSCREEN NO MOBILE) ================= -->
-     <div id="chat-window" 
-     class="fixed inset-x-3 bottom-3 top-14 sm:inset-auto sm:bottom-24 sm:right-6 z-50 w-auto h-auto sm:w-[440px] sm:h-[600px] sm:max-h-[82dvh] bg-neutral-950/95 sm:bg-neutral-900/95 backdrop-blur-2xl rounded-3xl border border-white/15 shadow-[0_25px_80px_rgba(0,0,0,0.95)] flex flex-col overflow-hidden transition-all duration-300 origin-bottom sm:origin-bottom-right scale-95 opacity-0 pointer-events-none">
-        
-        <!-- Cabeçalho (com padding extra no mobile para a barra de status) -->
-        <div class="pt-6 pb-4 px-4 sm:py-3.5 border-b border-white/10 flex items-center justify-between bg-white/[0.02] shrink-0">
-            <div class="flex items-center gap-2.5">
-                <div class="w-9 h-9 rounded-xl bg-white/10 border border-white/15 flex items-center justify-center text-white shadow-inner">
-                    <i class="fa-solid fa-robot text-sm text-zinc-200"></i>
-                </div>
-                <div>
-                    <h3 class="text-xs font-black uppercase tracking-wider text-white">IA do Tito</h3>
-                    <span class="flex items-center gap-1.5 text-[10px] text-emerald-400 font-medium">
-                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span> Online agora
-                    </span>
-                </div>
-            </div>
-
-            <!-- Botão Fechar -->
-            <button onclick="window.toggleChat()" 
-                    class="w-9 h-9 sm:w-8 sm:h-8 rounded-xl bg-white/10 sm:bg-white/5 hover:bg-white/15 text-zinc-300 hover:text-white flex items-center justify-center transition-all active:scale-90">
-                <i class="fa-solid fa-xmark text-sm sm:text-xs"></i>
-            </button>
-        </div>
-
-        <!-- Área de Mensagens -->
-        <div id="chat-messages" class="flex-grow p-4 overflow-y-auto space-y-3 custom-scrollbar text-xs">
-            <div class="flex items-start gap-2.5">
-                <div class="w-7 h-7 rounded-lg bg-zinc-800 border border-white/10 flex items-center justify-center shrink-0">
-                    <i class="fa-solid fa-robot text-[11px] text-zinc-300"></i>
-                </div>
-                <div class="bg-white/5 border border-white/10 p-3 rounded-2xl rounded-tl-sm text-zinc-200 leading-relaxed max-w-[85%]">
-                    Oi! Eu sou a inteligência artificial do portfólio do Tito. Você pode me perguntar sobre seus projetos, stack técnica, formação ou formas de contato!
-                </div>
-            </div>
-
-            <!-- Chips de atalhos rápidos -->
-            <div id="chat-chips" class="flex flex-wrap gap-1.5 pt-1">
-                <button onclick="window.enviarPromptRapido('projetos')" class="px-2.5 py-1 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 text-[10px] uppercase font-bold text-zinc-400 hover:text-white transition-all">Projetos</button>
-                <button onclick="window.enviarPromptRapido('skills')" class="px-2.5 py-1 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 text-[10px] uppercase font-bold text-zinc-400 hover:text-white transition-all">Skills</button>
-                <button onclick="window.enviarPromptRapido('formação')" class="px-2.5 py-1 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 text-[10px] uppercase font-bold text-zinc-400 hover:text-white transition-all">Formação</button>
-                <button onclick="window.enviarPromptRapido('contato')" class="px-2.5 py-1 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 text-[10px] uppercase font-bold text-zinc-400 hover:text-white transition-all">Contato</button>
-            </div>
-        </div>
-
-        <!-- Campo de Entrada (com padding extra na base para a barra de gestos do celular) -->
-        <form id="chat-form" onsubmit="window.enviarMensagem(event)" class="p-3 pb-6 sm:pb-3 border-t border-white/10 bg-neutral-950 flex items-center gap-2 shrink-0">
-            <input type="text" 
-                   id="chat-input"
-                   placeholder="Pergunte algo..." 
-                   autocomplete="off"
-                   class="flex-grow bg-white/5 border border-white/10 rounded-xl px-3.5 py-2.5 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-white/30 transition-colors">
-            
-            <button type="submit" 
-                    class="w-10 h-10 sm:w-9 sm:h-9 rounded-xl bg-zinc-800 hover:bg-zinc-700 active:scale-95 text-white flex items-center justify-center border border-white/10 transition-all shrink-0">
-                <i class="fa-solid fa-paper-plane text-xs"></i>
-            </button>
-        </form>
-    </div>
-
-    <!-- ================= BOTÃO FLUTUANTE (GATILHO) ================= -->
-    <div class="fixed bottom-6 right-6 z-40 flex items-center group pointer-events-auto">
-        <span class="hidden md:inline-block mr-3 px-3 py-1.5 rounded-xl bg-neutral-900/90 backdrop-blur-md border border-white/10 text-[11px] font-bold uppercase tracking-wider text-zinc-300 opacity-0 group-hover:opacity-100 -translate-x-2 group-hover:translate-x-0 transition-all duration-300 pointer-events-none shadow-xl">
-            IA Assistente
-        </span>
-
-        <button onclick="window.toggleChat()" 
-                id="chat-toggle-btn"
-                aria-label="Abrir Chat"
-                class="relative w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-neutral-900/90 hover:bg-neutral-800 text-white flex items-center justify-center border border-white/15 backdrop-blur-xl shadow-[0_10px_35px_rgba(0,0,0,0.85)] hover:border-white/30 hover:scale-105 active:scale-95 transition-all duration-300 cursor-pointer">
-            <i class="fa-solid fa-robot text-lg sm:text-xl text-zinc-300 group-hover:text-white transition-colors"></i>
-            <span class="absolute top-1.5 right-1.5 flex h-2.5 w-2.5">
-                <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-                <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500"></span>
-            </span>
-        </button>
-    </div>
-
-   
-    <script src="js/chat.js"></script>
-    <script src="js/js.js"></script>
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<ProductBuilderPortfolio />);
+    </script>
 </body>
 </html>
