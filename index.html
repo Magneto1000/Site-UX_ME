@@ -2,7 +2,7 @@
 <html lang="pt-BR" class="scroll-smooth">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>Juraci Tito Neto | Product Builder • AI & Full-Stack Engineer</title>
     
     <!-- 1. MOTORES (React & Babel) -->
@@ -12,7 +12,7 @@
     
     <!-- 2. DESIGN (Tailwind CSS & Google Fonts) -->
     <script src="https://cdn.tailwindcss.com"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,400&family=Inter:wght@300;400;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,400&family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
     
     <!-- 3. ÍCONES (Lucide) -->
     <script src="https://unpkg.com/lucide@latest"></script>
@@ -21,7 +21,11 @@
     <script src="js/chat.js"></script>
 
     <style>
-        body { font-family: 'Inter', sans-serif; scroll-behavior: smooth; }
+        body { 
+            font-family: 'Inter', sans-serif; 
+            scroll-behavior: smooth; 
+            -webkit-tap-highlight-color: transparent;
+        }
         h1, h2, h3, .font-serif { font-family: 'Playfair Display', serif; }
         .font-mono { font-family: 'JetBrains Mono', monospace; }
         
@@ -30,25 +34,29 @@
         }
         
         .glass {
-            background: rgba(255, 255, 255, 0.85);
-            backdrop-filter: blur(12px);
-            -webkit-backdrop-filter: blur(12px);
-            border: 1px solid rgba(255, 255, 255, 0.35);
+            background: rgba(255, 255, 255, 0.88);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border-bottom: 1px solid rgba(0, 0, 0, 0.06);
         }
 
         .glass-dark {
-            background: rgba(9, 9, 11, 0.86);
+            background: rgba(9, 9, 11, 0.88);
             backdrop-filter: blur(16px);
             -webkit-backdrop-filter: blur(16px);
             border: 1px solid rgba(255, 255, 255, 0.14);
         }
+
+        /* Oculta barra de rolagem horizontal em carrosséis touch mantendo o deslize nativo */
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 
         ::-webkit-scrollbar { width: 6px; }
         ::-webkit-scrollbar-track { background: #09090b; }
         ::-webkit-scrollbar-thumb { background: #10b981; border-radius: 10px; }
     </style>
 </head>
-<body class="bg-[#faf9f6] text-zinc-900 overflow-x-hidden">
+<body class="bg-[#faf9f6] text-zinc-900 overflow-x-hidden antialiased">
 
     <div id="root"></div>
 
@@ -62,7 +70,6 @@
             return <i data-lucide={name} className={className} style={{ width: size, height: size }}></i>;
         };
 
-        // Ícones SVG dedicados para LinkedIn e GitHub (garante renderização em qualquer versão)
         const LinkedInSVG = ({ size = 20 }) => (
             <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
                 <path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.88 8.56a1.68 1.68 0 0 0 1.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 0 0-1.69 1.69c0 .93.76 1.68 1.69 1.68m1.39 9.94v-8.37H5.5v8.37h2.77z" />
@@ -141,15 +148,25 @@
             };
 
             useEffect(() => {
-                const handleScroll = () => setScrolled(window.scrollY > 80);
+                const handleScroll = () => setScrolled(window.scrollY > 60);
                 window.addEventListener('scroll', handleScroll);
                 return () => window.removeEventListener('scroll', handleScroll);
             }, []);
 
+            // Trava a rolagem do fundo quando um modal/menu/chat fullscreen abre no mobile
+            useEffect(() => {
+                if (mobileMenu || chatOpen || activeModalItem) {
+                    document.body.style.overflow = "hidden";
+                } else {
+                    document.body.style.overflow = "";
+                }
+                return () => { document.body.style.overflow = ""; };
+            }, [mobileMenu, chatOpen, activeModalItem]);
+
             useEffect(() => {
                 if (chatOpen) {
                     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
-                    setTimeout(() => inputRef.current?.focus(), 180);
+                    setTimeout(() => inputRef.current?.focus(), 200);
                 }
             }, [messages, isTyping, chatOpen]);
 
@@ -182,17 +199,19 @@
             };
 
             const scrollTo = (id) => {
-                const el = document.getElementById(id);
-                if (el) {
-                    const offset = 76;
-                    const bodyRect = document.body.getBoundingClientRect().top;
-                    const elementRect = el.getBoundingClientRect().top;
-                    window.scrollTo({
-                        top: elementRect - bodyRect - offset,
-                        behavior: 'smooth'
-                    });
-                    setMobileMenu(false);
-                }
+                setMobileMenu(false);
+                setTimeout(() => {
+                    const el = document.getElementById(id);
+                    if (el) {
+                        const offset = 72;
+                        const bodyRect = document.body.getBoundingClientRect().top;
+                        const elementRect = el.getBoundingClientRect().top;
+                        window.scrollTo({
+                            top: elementRect - bodyRect - offset,
+                            behavior: 'smooth'
+                        });
+                    }
+                }, 80);
             };
 
             // 1. PILARES DE ATUAÇÃO
@@ -367,7 +386,7 @@
                 }
             ];
 
-            // 4. CERTIFICAÇÕES OFICIAIS (UX DESIGN, PROJECT MANAGEMENT, PYTHON, DATA ANALYTICS)
+            // 4. CERTIFICAÇÕES OFICIAIS
             const certificationsList = [
                 {
                     title: "Google UX Design — Certificado Profissional Completo",
@@ -414,19 +433,22 @@
             return (
                 <div className="min-h-screen">
                     
-                    {/* --- NAVBAR --- */}
-                    <nav className={`fixed top-0 w-full z-[100] transition-all duration-500 px-6 py-4 flex justify-between items-center ${
-                        scrolled ? 'glass py-3 shadow-lg text-zinc-900' : 'bg-transparent text-white'
-                    }`}>
+                    {/* --- NAVBAR NATIVA RESPONSIVA --- */}
+                    <nav 
+                        className={`fixed top-0 w-full z-[100] transition-all duration-500 px-5 sm:px-8 py-4 flex justify-between items-center ${
+                            scrolled ? 'glass py-3.5 shadow-md text-zinc-900' : 'bg-gradient-to-b from-zinc-950/80 to-transparent text-white'
+                        }`}
+                        style={{ paddingTop: 'max(0.85rem, env(safe-area-inset-top))' }}
+                    >
                         <div 
-                            className="text-xl sm:text-2xl font-extrabold tracking-tighter uppercase cursor-pointer flex items-center gap-2"
+                            className="text-2xl font-extrabold tracking-tighter uppercase cursor-pointer flex items-center gap-1.5"
                             onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
                         >
                             <span className={!scrolled ? 'text-emerald-400' : 'text-emerald-600'}>JNT</span>
                             <span className={!scrolled ? 'text-white' : 'text-zinc-900'}>NETO</span>
                         </div>
 
-                        <div className="hidden lg:flex gap-8 text-[10px] font-bold tracking-[0.25em] uppercase items-center">
+                        <div className="hidden lg:flex gap-8 text-[11px] font-bold tracking-[0.22em] uppercase items-center">
                             <button onClick={() => scrollTo('product-process')} className="hover:text-emerald-500 transition-colors">Product & CX</button>
                             <button onClick={() => scrollTo('shipped-builds')} className="hover:text-emerald-500 transition-colors">Builds (0-to-1)</button>
                             <button onClick={() => scrollTo('architecture-labs')} className="hover:text-emerald-500 transition-colors">Arquitetura & Certificados</button>
@@ -443,80 +465,114 @@
                             </a>
                         </div>
 
-                        <button onClick={() => setMobileMenu(true)} aria-label="Abrir Menu" className="lg:hidden p-2">
-                            <Icon name="menu" className={!scrolled ? 'text-white' : 'text-zinc-900'} />
+                        <button 
+                            onClick={() => setMobileMenu(true)} 
+                            aria-label="Abrir Menu" 
+                            className={`lg:hidden w-11 h-11 rounded-2xl flex items-center justify-center transition-all active:scale-90 ${
+                                scrolled ? 'bg-zinc-900/5 text-zinc-900' : 'bg-white/10 backdrop-blur-md text-white border border-white/15'
+                            }`}
+                        >
+                            <Icon name="menu" size={22} />
                         </button>
                     </nav>
 
-                    {/* --- MOBILE MENU --- */}
+                    {/* --- MOBILE MENU NATIVO (FULLSCREEN COM ALVOS DE TOQUE AMPLOS) --- */}
                     {mobileMenu && (
-                        <div className="fixed inset-0 bg-zinc-950 text-white z-[200] flex flex-col items-center justify-center space-y-8 p-6">
-                            <button onClick={() => setMobileMenu(false)} aria-label="Fechar Menu" className="absolute top-6 right-6 text-emerald-400">
-                                <Icon name="x" size={36}/>
-                            </button>
-                            <button onClick={() => scrollTo('product-process')} className="text-2xl sm:text-3xl font-serif">01. Product, UX & CX</button>
-                            <button onClick={() => scrollTo('shipped-builds')} className="text-2xl sm:text-3xl font-serif">02. Shipped Builds</button>
-                            <button onClick={() => scrollTo('architecture-labs')} className="text-2xl sm:text-3xl font-serif">03. Arquitetura & Certificados</button>
-                            <button onClick={() => scrollTo('credentials')} className="text-2xl sm:text-3xl font-serif">04. Credenciais & Contato</button>
-                            <div className="flex flex-col sm:flex-row gap-3 pt-4">
-                                <a href={CURRICULO_GERAL} target="_blank" rel="noopener noreferrer" className="bg-emerald-500 text-zinc-950 px-8 py-3.5 rounded-full font-extrabold text-xs uppercase tracking-widest text-center">
-                                    CV PRODUCT & DEV
+                        <div 
+                            className="fixed inset-0 bg-zinc-950/98 backdrop-blur-2xl text-white z-[200] flex flex-col justify-between p-6 sm:p-8"
+                            style={{ paddingTop: 'max(1.5rem, env(safe-area-inset-top))', paddingBottom: 'max(2rem, env(safe-area-inset-bottom))' }}
+                        >
+                            <div className="flex items-center justify-between">
+                                <div className="text-xl font-extrabold tracking-tighter uppercase">
+                                    <span className="text-emerald-400">JNT</span> NETO
+                                </div>
+                                <button 
+                                    onClick={() => setMobileMenu(false)} 
+                                    aria-label="Fechar Menu" 
+                                    className="w-11 h-11 rounded-2xl bg-white/10 text-emerald-400 flex items-center justify-center active:scale-90"
+                                >
+                                    <Icon name="x" size={24}/>
+                                </button>
+                            </div>
+
+                            <div className="flex flex-col space-y-5 my-auto">
+                                <button onClick={() => scrollTo('product-process')} className="text-left py-2 border-b border-white/10">
+                                    <span className="font-mono text-xs text-emerald-400 block mb-1">01</span>
+                                    <span className="text-3xl font-serif">Product, UX & CX</span>
+                                </button>
+                                <button onClick={() => scrollTo('shipped-builds')} className="text-left py-2 border-b border-white/10">
+                                    <span className="font-mono text-xs text-emerald-400 block mb-1">02</span>
+                                    <span className="text-3xl font-serif">Produtos & Builds</span>
+                                </button>
+                                <button onClick={() => scrollTo('architecture-labs')} className="text-left py-2 border-b border-white/10">
+                                    <span className="font-mono text-xs text-emerald-400 block mb-1">03</span>
+                                    <span className="text-3xl font-serif">Arquitetura & Certificados</span>
+                                </button>
+                                <button onClick={() => scrollTo('credentials')} className="text-left py-2 border-b border-white/10">
+                                    <span className="font-mono text-xs text-emerald-400 block mb-1">04</span>
+                                    <span className="text-3xl font-serif">Credenciais & Contato</span>
+                                </button>
+                            </div>
+
+                            <div className="flex flex-col gap-3">
+                                <a href={CURRICULO_GERAL} target="_blank" rel="noopener noreferrer" className="w-full bg-emerald-500 text-zinc-950 py-4 rounded-2xl font-extrabold text-xs uppercase tracking-widest text-center shadow-lg">
+                                    Currículo Product & Dev
                                 </a>
-                                <a href={CURRICULO_CX} target="_blank" rel="noopener noreferrer" className="border border-white/30 text-white px-8 py-3.5 rounded-full font-extrabold text-xs uppercase tracking-widest text-center">
-                                    CV SUPORTE & CX
+                                <a href={CURRICULO_CX} target="_blank" rel="noopener noreferrer" className="w-full bg-white/10 border border-white/20 text-white py-4 rounded-2xl font-extrabold text-xs uppercase tracking-widest text-center">
+                                    Currículo Suporte & CX
                                 </a>
                             </div>
                         </div>
                     )}
 
-                    {/* --- HERO SPLIT INTERATIVO (PRODUCT vs BUILD) --- */}
+                    {/* --- HERO SPLIT INTERATIVO (ESCALA NATURAL MOBILE & DESKTOP) --- */}
                     <header className="relative h-[100dvh] w-full flex flex-col md:flex-row overflow-hidden bg-zinc-950">
                         
-                        {/* LADO ESQUERDO: PRODUCT */}
+                        {/* LADO 1: PRODUCT */}
                         <div 
-                            className={`hero-side relative w-full md:h-full h-1/2 cursor-pointer group overflow-hidden
+                            className={`hero-side relative w-full md:h-full h-1/2 cursor-pointer group overflow-hidden active:opacity-95
                                 ${activeSide === 'left' ? 'md:w-[65%]' : activeSide === 'right' ? 'md:w-[35%]' : 'md:w-1/2'}`}
                             onMouseEnter={() => setActiveSide('left')}
                             onMouseLeave={() => setActiveSide(null)}
                             onClick={() => scrollTo('product-process')}
                         >
-                            <div className="absolute inset-0 bg-[url('https://images.unsplash.com/photo-1531403009284-440f080d1e12?q=80&w=1740&auto=format&fit=crop')] bg-cover bg-center grayscale group-hover:grayscale-0 transition-all duration-1000 brightness-[0.38] group-hover:brightness-[0.65] scale-100 group-hover:scale-105"></div>
-                            <div className="absolute inset-0 bg-gradient-to-t from-zinc-950/90 via-zinc-950/30 to-zinc-950/60"></div>
+                            <div className="absolute inset-0 bg-[url('https://images.unsplash.com/photo-1531403009284-440f080d1e12?q=80&w=1740&auto=format&fit=crop')] bg-cover bg-center md:grayscale md:group-hover:grayscale-0 transition-all duration-1000 brightness-[0.42] md:brightness-[0.38] group-hover:brightness-[0.65] scale-100 group-hover:scale-105"></div>
+                            <div className="absolute inset-0 bg-gradient-to-t from-zinc-950/90 via-zinc-950/35 to-zinc-950/60"></div>
 
-                            <div className="absolute inset-0 flex flex-col justify-center items-center text-white p-6 text-center z-10">
-                                <span className="text-[10px] font-mono tracking-[0.45em] text-emerald-400 uppercase mb-3 opacity-85 group-hover:opacity-100 transition-all">
-                                    Discovery • UX • Customer Experience
+                            <div className="absolute inset-0 flex flex-col justify-center items-center text-white px-6 pt-10 md:pt-0 text-center z-10">
+                                <span className="text-[11px] font-mono tracking-[0.3em] sm:tracking-[0.45em] text-emerald-400 uppercase mb-2.5">
+                                    Discovery • UX • CX
                                 </span>
-                                <h2 className="text-5xl sm:text-6xl md:text-8xl font-serif italic mb-3">Product</h2>
-                                <p className="text-xs sm:text-sm text-zinc-300 max-w-xs font-light opacity-90 md:opacity-0 group-hover:opacity-100 transition-all">
-                                    Da escuta ativa do cliente e métricas CX ao protótipo validado no Figma.
+                                <h2 className="text-5xl sm:text-6xl md:text-8xl font-serif italic mb-2.5">Product</h2>
+                                <p className="text-sm sm:text-base text-zinc-200 max-w-xs sm:max-w-sm font-light leading-relaxed md:opacity-0 group-hover:opacity-100 transition-all">
+                                    Da escuta ativa do cliente ao protótipo validado no Figma.
                                 </p>
-                                <span className="mt-5 px-6 py-2.5 border border-white/30 rounded-full text-[10px] font-bold uppercase tracking-widest opacity-90 md:opacity-0 group-hover:opacity-100 transition-all translate-y-2 group-hover:translate-y-0 bg-white/5 backdrop-blur-md">
+                                <span className="mt-4 px-6 py-2.5 border border-white/35 rounded-full text-[11px] font-bold uppercase tracking-widest md:opacity-0 group-hover:opacity-100 transition-all md:translate-y-2 group-hover:translate-y-0 bg-white/10 backdrop-blur-md">
                                     Explorar Processo
                                 </span>
                             </div>
                         </div>
 
-                        {/* LADO DIREITO: BUILD */}
+                        {/* LADO 2: BUILD */}
                         <div 
-                            className={`hero-side relative w-full md:h-full h-1/2 cursor-pointer group overflow-hidden border-t md:border-t-0 md:border-l border-white/15
+                            className={`hero-side relative w-full md:h-full h-1/2 cursor-pointer group overflow-hidden border-t md:border-t-0 md:border-l border-white/15 active:opacity-95
                                 ${activeSide === 'right' ? 'md:w-[65%]' : activeSide === 'left' ? 'md:w-[35%]' : 'md:w-1/2'}`}
                             onMouseEnter={() => setActiveSide('right')}
                             onMouseLeave={() => setActiveSide(null)}
                             onClick={() => scrollTo('shipped-builds')}
                         >
-                            <div className="absolute inset-0 bg-[url('https://images.unsplash.com/photo-1555066931-4365d14bab8c?q=80&w=1740&auto=format&fit=crop')] bg-cover bg-center grayscale group-hover:grayscale-0 transition-all duration-1000 brightness-[0.35] group-hover:brightness-[0.65] scale-100 group-hover:scale-105"></div>
-                            <div className="absolute inset-0 bg-gradient-to-t from-zinc-950/90 via-zinc-950/30 to-zinc-950/60"></div>
+                            <div className="absolute inset-0 bg-[url('https://images.unsplash.com/photo-1555066931-4365d14bab8c?q=80&w=1740&auto=format&fit=crop')] bg-cover bg-center md:grayscale md:group-hover:grayscale-0 transition-all duration-1000 brightness-[0.40] md:brightness-[0.35] group-hover:brightness-[0.65] scale-100 group-hover:scale-105"></div>
+                            <div className="absolute inset-0 bg-gradient-to-t from-zinc-950/95 via-zinc-950/35 to-zinc-950/55"></div>
 
-                            <div className="absolute inset-0 flex flex-col justify-center items-center text-white p-6 text-center z-10">
-                                <span className="text-[10px] font-mono tracking-[0.45em] text-emerald-400 uppercase mb-3 opacity-85 group-hover:opacity-100 transition-all">
-                                    Architecture • Full-Stack • AI 0-to-1
+                            <div className="absolute inset-0 flex flex-col justify-center items-center text-white px-6 pb-8 md:pb-0 text-center z-10">
+                                <span className="text-[11px] font-mono tracking-[0.3em] sm:tracking-[0.45em] text-emerald-400 uppercase mb-2.5">
+                                    Full-Stack • AI • 0-to-1
                                 </span>
-                                <h2 className="text-5xl sm:text-6xl md:text-8xl font-serif italic mb-3">Build</h2>
-                                <p className="text-xs sm:text-sm text-zinc-300 max-w-xs font-light opacity-90 md:opacity-0 group-hover:opacity-100 transition-all">
+                                <h2 className="text-5xl sm:text-6xl md:text-8xl font-serif italic mb-2.5">Build</h2>
+                                <p className="text-sm sm:text-base text-zinc-200 max-w-xs sm:max-w-sm font-light leading-relaxed md:opacity-0 group-hover:opacity-100 transition-all">
                                     Sistemas modulares, Next.js, Python, SQL e IA em produção.
                                 </p>
-                                <span className="mt-5 px-6 py-2.5 border border-white/30 rounded-full text-[10px] font-bold uppercase tracking-widest opacity-90 md:opacity-0 group-hover:opacity-100 transition-all translate-y-2 group-hover:translate-y-0 bg-white/5 backdrop-blur-md">
+                                <span className="mt-4 px-6 py-2.5 border border-white/35 rounded-full text-[11px] font-bold uppercase tracking-widest md:opacity-0 group-hover:opacity-100 transition-all md:translate-y-2 group-hover:translate-y-0 bg-white/10 backdrop-blur-md">
                                     Ver Produtos Vivos
                                 </span>
                             </div>
@@ -525,15 +581,15 @@
                     </header>
 
                     {/* --- SEÇÃO 1: PRODUCT, UX & CUSTOMER EXPERIENCE + APRESENTAÇÃO GERAL --- */}
-                    <section id="product-process" className="py-24 sm:py-32 px-6 max-w-7xl mx-auto">
-                        <div className="grid lg:grid-cols-2 gap-14 lg:gap-20 items-start">
+                    <section id="product-process" className="py-20 sm:py-32 px-5 sm:px-8 max-w-7xl mx-auto">
+                        <div className="grid lg:grid-cols-2 gap-12 lg:gap-20 items-start">
                             <div className="relative group">
                                 <div className="absolute -top-4 -left-4 w-24 h-24 bg-emerald-100 rounded-full -z-10 group-hover:scale-110 transition-transform"></div>
-                                <h3 className="text-emerald-600 text-xs font-extrabold uppercase tracking-[0.35em] mb-3">Visão Ponta a Ponta</h3>
-                                <h2 className="text-4xl sm:text-6xl font-serif mb-6 leading-tight text-zinc-950">
+                                <h3 className="text-emerald-600 text-xs font-extrabold uppercase tracking-[0.3em] mb-3">Visão Ponta a Ponta</h3>
+                                <h2 className="text-4xl sm:text-6xl font-serif mb-6 leading-[1.1] text-zinc-950">
                                     Onde a ideia vira <br/><span className="italic font-normal">produto real.</span>
                                 </h2>
-                                <p className="text-zinc-600 text-base sm:text-lg font-light leading-relaxed mb-8 max-w-lg">
+                                <p className="text-zinc-600 text-base sm:text-lg font-normal leading-relaxed mb-8 max-w-lg">
                                     Como <strong>Product Builder</strong>, conecto descoberta de usuário, +3 anos de experiência em Suporte & CX, prototipação no Figma e Engenharia Full-Stack orquestrada com IA.
                                 </p>
 
@@ -542,40 +598,40 @@
                                         <div 
                                             key={idx} 
                                             onClick={() => setSelectedPillar(selectedPillar === idx ? null : idx)}
-                                            className="p-5 sm:p-6 bg-white border border-zinc-200/80 rounded-2xl hover:shadow-xl hover:border-emerald-400 transition-all cursor-pointer group"
+                                            className="p-5 sm:p-6 bg-white border border-zinc-200/90 rounded-3xl hover:shadow-xl hover:border-emerald-400 transition-all cursor-pointer group active:scale-[0.99]"
                                         >
-                                            <div className="flex justify-between items-center">
+                                            <div className="flex justify-between items-center gap-3">
                                                 <div className="flex items-center gap-4">
-                                                    <div className="w-11 h-11 bg-emerald-50 text-emerald-600 rounded-xl flex items-center justify-center shrink-0">
-                                                        <Icon name={item.icon} size={20}/>
+                                                    <div className="w-12 h-12 bg-emerald-50 text-emerald-600 rounded-2xl flex items-center justify-center shrink-0">
+                                                        <Icon name={item.icon} size={22}/>
                                                     </div>
                                                     <div>
-                                                        <span className="font-mono text-[10px] uppercase tracking-widest text-zinc-400 block">{item.tag}</span>
-                                                        <span className="font-bold text-base sm:text-lg text-zinc-900">{item.title}</span>
+                                                        <span className="font-mono text-[11px] uppercase tracking-widest text-zinc-400 block">{item.tag}</span>
+                                                        <span className="font-bold text-lg sm:text-xl text-zinc-900 leading-snug">{item.title}</span>
                                                     </div>
                                                 </div>
-                                                <Icon name="chevron-down" size={18} className={`text-zinc-400 group-hover:text-emerald-600 transition-transform duration-300 ${selectedPillar === idx ? 'rotate-180 text-emerald-600' : ''}`}/>
+                                                <Icon name="chevron-down" size={20} className={`text-zinc-400 group-hover:text-emerald-600 transition-transform duration-300 shrink-0 ${selectedPillar === idx ? 'rotate-180 text-emerald-600' : ''}`}/>
                                             </div>
 
-                                            <p className="text-zinc-500 text-xs sm:text-sm mt-3 leading-relaxed">
+                                            <p className="text-zinc-600 text-sm sm:text-[15px] mt-3.5 leading-relaxed">
                                                 {item.summary}
                                             </p>
 
                                             {selectedPillar === idx && (
                                                 <div className="mt-4 pt-4 border-t border-zinc-100 space-y-4">
-                                                    <p className="text-xs sm:text-sm text-zinc-700 font-medium leading-relaxed">
+                                                    <p className="text-sm sm:text-[15px] text-zinc-800 font-medium leading-relaxed">
                                                         {item.detail}
                                                     </p>
                                                     {item.gallery && (
-                                                        <div className="grid grid-cols-3 gap-2">
+                                                        <div className="flex sm:grid sm:grid-cols-3 gap-3 overflow-x-auto no-scrollbar snap-x pb-1">
                                                             {item.gallery.map((g, gIdx) => (
                                                                 <div 
                                                                     key={gIdx} 
                                                                     onClick={(e) => { e.stopPropagation(); window.open(g.src, '_blank'); }}
-                                                                    className="group/thumb relative aspect-video rounded-lg overflow-hidden bg-zinc-900 border border-zinc-200 cursor-zoom-in"
+                                                                    className="min-w-[68%] sm:min-w-0 snap-start group/thumb relative aspect-video rounded-xl overflow-hidden bg-zinc-900 border border-zinc-200 cursor-zoom-in shrink-0"
                                                                 >
                                                                     <img src={g.src} alt={g.label} className="w-full h-full object-cover group-hover/thumb:scale-105 transition-transform" />
-                                                                    <span className="absolute bottom-0 inset-x-0 bg-black/75 text-white text-[8px] font-mono px-1.5 py-0.5 truncate">
+                                                                    <span className="absolute bottom-0 inset-x-0 bg-black/80 text-white text-[10px] font-mono px-2 py-1 truncate">
                                                                         {g.label}
                                                                     </span>
                                                                 </div>
@@ -589,9 +645,9 @@
                                 </div>
                             </div>
 
-                            {/* Coluna Direita: Vídeo de Apresentação Geral + Pilares */}
+                            {/* Coluna Direita: Vídeo de Apresentação Geral + Métricas */}
                             <div className="space-y-6">
-                                <div className="relative rounded-[2.2rem] overflow-hidden shadow-2xl bg-zinc-950 border border-zinc-200">
+                                <div className="relative rounded-[2rem] overflow-hidden shadow-2xl bg-zinc-950 border border-zinc-200">
                                     <video 
                                         className="w-full aspect-video object-contain bg-black"
                                         controls 
@@ -600,57 +656,57 @@
                                     >
                                         Seu navegador não suporta a reprodução deste vídeo.
                                     </video>
-                                    <div className="p-6 text-white bg-zinc-950">
-                                        <div className="flex items-center justify-between gap-2 mb-2">
-                                            <span className="font-mono text-[10px] uppercase tracking-widest text-emerald-400">Apresentação Geral & Visão de Engenharia</span>
-                                            <span className="text-[10px] font-mono text-zinc-400">Product Builder</span>
+                                    <div className="p-6 sm:p-8 text-white bg-zinc-950">
+                                        <div className="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+                                            <span className="font-mono text-[11px] uppercase tracking-widest text-emerald-400">Apresentação Geral & Visão de Engenharia</span>
+                                            <span className="text-[11px] font-mono text-zinc-400">Product Builder</span>
                                         </div>
-                                        <h4 className="text-lg font-bold mb-2">Um pouco sobre como penso sobre gerar valor</h4>
-                                        <p className="text-xs text-zinc-300 leading-relaxed mb-4">
+                                        <h4 className="text-xl sm:text-2xl font-bold mb-2.5 leading-snug">Um pouco sobre como penso sobre gerar valor</h4>
+                                        <p className="text-sm sm:text-[15px] text-zinc-300 leading-relaxed mb-6">
                                             Como integro visão de negócios, pesquisa de experiência do usuário (UX), atendimento próximo ao cliente (CX) e arquitetura de software para transformar problemas complexos em produtos digitais eficientes.
                                         </p>
-                                        <div className="flex flex-wrap gap-2">
+                                        <div className="flex flex-col sm:flex-row gap-3">
                                             <a 
                                                 href={CURRICULO_GERAL} 
                                                 target="_blank" 
                                                 rel="noopener noreferrer"
-                                                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white text-zinc-950 hover:bg-emerald-400 text-[11px] font-extrabold uppercase tracking-wider transition-all"
+                                                className="inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-2xl bg-white text-zinc-950 hover:bg-emerald-400 text-xs font-extrabold uppercase tracking-wider transition-all"
                                             >
-                                                <Icon name="file-text" size={14} /> Currículo Product & Dev
+                                                <Icon name="file-text" size={16} /> Currículo Product & Dev
                                             </a>
                                             <a 
                                                 href={CURRICULO_CX} 
                                                 target="_blank" 
                                                 rel="noopener noreferrer"
-                                                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-[11px] font-bold uppercase tracking-wider transition-all"
+                                                className="inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-2xl bg-white/10 hover:bg-white/20 border border-white/15 text-xs font-bold uppercase tracking-wider transition-all"
                                             >
-                                                <Icon name="headset" size={14} /> Currículo Suporte & CX
+                                                <Icon name="headset" size={16} /> Currículo Suporte & CX
                                             </a>
                                         </div>
                                     </div>
                                 </div>
 
                                 {/* Métricas Rápidas */}
-                                <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-                                    <div className="p-4 bg-white rounded-2xl border border-zinc-200/80 shadow-sm">
-                                        <span className="font-mono text-[10px] text-emerald-600 font-bold block">ITIL v4</span>
-                                        <span className="font-extrabold text-sm text-zinc-900">SLA & RCA</span>
-                                        <p className="text-[11px] text-zinc-500 mt-0.5">Triagem & Causa Raiz</p>
+                                <div className="grid grid-cols-2 sm:grid-cols-4 gap-3.5">
+                                    <div className="p-4 sm:p-5 bg-white rounded-2xl border border-zinc-200/90 shadow-sm">
+                                        <span className="font-mono text-[11px] text-emerald-600 font-bold block">ITIL v4</span>
+                                        <span className="font-extrabold text-base text-zinc-900">SLA & RCA</span>
+                                        <p className="text-xs text-zinc-500 mt-1">Triagem & Causa Raiz</p>
                                     </div>
-                                    <div className="p-4 bg-white rounded-2xl border border-zinc-200/80 shadow-sm">
-                                        <span className="font-mono text-[10px] text-emerald-600 font-bold block">AGILE</span>
-                                        <span className="font-extrabold text-sm text-zinc-900">OKRs & RICE</span>
-                                        <p className="text-[11px] text-zinc-500 mt-0.5">Priorização de Backlog</p>
+                                    <div className="p-4 sm:p-5 bg-white rounded-2xl border border-zinc-200/90 shadow-sm">
+                                        <span className="font-mono text-[11px] text-emerald-600 font-bold block">AGILE</span>
+                                        <span className="font-extrabold text-base text-zinc-900">OKRs & RICE</span>
+                                        <p className="text-xs text-zinc-500 mt-1">Priorização de Backlog</p>
                                     </div>
-                                    <div className="p-4 bg-white rounded-2xl border border-zinc-200/80 shadow-sm">
-                                        <span className="font-mono text-[10px] text-emerald-600 font-bold block">UX / UI</span>
-                                        <span className="font-extrabold text-sm text-zinc-900">WCAG 2.1</span>
-                                        <p className="text-[11px] text-zinc-500 mt-0.5">Design Ético & Figma</p>
+                                    <div className="p-4 sm:p-5 bg-white rounded-2xl border border-zinc-200/90 shadow-sm">
+                                        <span className="font-mono text-[11px] text-emerald-600 font-bold block">UX / UI</span>
+                                        <span className="font-extrabold text-base text-zinc-900">WCAG 2.1</span>
+                                        <p className="text-xs text-zinc-500 mt-1">Design Ético & Figma</p>
                                     </div>
-                                    <div className="p-4 bg-white rounded-2xl border border-zinc-200/80 shadow-sm">
-                                        <span className="font-mono text-[10px] text-emerald-600 font-bold block">ISO 25010</span>
-                                        <span className="font-extrabold text-sm text-zinc-900">Clean Arch</span>
-                                        <p className="text-[11px] text-zinc-500 mt-0.5">Qualidade Sistêmica</p>
+                                    <div className="p-4 sm:p-5 bg-white rounded-2xl border border-zinc-200/90 shadow-sm">
+                                        <span className="font-mono text-[11px] text-emerald-600 font-bold block">ISO 25010</span>
+                                        <span className="font-extrabold text-base text-zinc-900">Clean Arch</span>
+                                        <p className="text-xs text-zinc-500 mt-1">Qualidade Sistêmica</p>
                                     </div>
                                 </div>
                             </div>
@@ -658,56 +714,56 @@
                     </section>
 
                     {/* --- SEÇÃO 2: SHIPPED BUILDS (Produtos & Sistemas em Produção) --- */}
-                    <section id="shipped-builds" className="py-24 sm:py-32 bg-zinc-950 text-white overflow-hidden">
-                        <div className="max-w-7xl mx-auto px-6">
-                            <div className="flex flex-col md:flex-row justify-between items-start md:items-end mb-16 gap-6">
+                    <section id="shipped-builds" className="py-20 sm:py-32 bg-zinc-950 text-white overflow-hidden">
+                        <div className="max-w-7xl mx-auto px-5 sm:px-8">
+                            <div className="flex flex-col md:flex-row justify-between items-start md:items-end mb-12 sm:mb-16 gap-6">
                                 <div>
-                                    <h3 className="text-emerald-400 font-mono text-xs font-bold uppercase tracking-[0.35em] mb-3">0-to-1 Execution</h3>
-                                    <h2 className="text-4xl sm:text-6xl font-serif tracking-tight">Produtos & <br/><span className="italic font-normal text-zinc-300">Sistemas Construídos.</span></h2>
+                                    <h3 className="text-emerald-400 font-mono text-xs font-bold uppercase tracking-[0.3em] mb-3">0-to-1 Execution</h3>
+                                    <h2 className="text-4xl sm:text-6xl font-serif tracking-tight leading-[1.1]">Produtos & <br/><span className="italic font-normal text-zinc-300">Sistemas Construídos.</span></h2>
                                 </div>
-                                <a href="https://github.com/Magneto1000" target="_blank" rel="noopener noreferrer" className="group flex items-center gap-3 text-xs font-bold uppercase tracking-widest border-b border-emerald-400 pb-2 hover:text-emerald-400 transition-colors">
+                                <a href="https://github.com/Magneto1000" target="_blank" rel="noopener noreferrer" className="group inline-flex items-center gap-2.5 text-xs font-bold uppercase tracking-widest border-b border-emerald-400 pb-2 hover:text-emerald-400 transition-colors">
                                     Ver Repositórios no GitHub <Icon name="arrow-up-right" size={16} className="group-hover:translate-x-1 group-hover:-translate-y-1 transition-transform" />
                                 </a>
                             </div>
 
-                            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
+                            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
                                 {products.map((item, idx) => (
                                     <div key={idx} className="group relative rounded-[2rem] overflow-hidden bg-zinc-900 border border-white/10 hover:border-emerald-400/50 transition-all shadow-2xl flex flex-col justify-between">
-                                        <div className="relative h-56 overflow-hidden bg-black">
+                                        <div className="relative h-56 sm:h-60 overflow-hidden bg-black">
                                             <img 
                                                 src={item.img} 
-                                                className="w-full h-full object-cover opacity-75 group-hover:opacity-100 group-hover:scale-105 transition-all duration-700 grayscale group-hover:grayscale-0" 
+                                                className="w-full h-full object-cover opacity-85 group-hover:opacity-100 group-hover:scale-105 transition-all duration-700 md:grayscale md:group-hover:grayscale-0" 
                                                 alt={item.name}
                                             />
                                             <div className="absolute inset-0 bg-gradient-to-t from-zinc-900 via-transparent to-black/40"></div>
-                                            <span className="absolute top-4 left-4 px-3 py-1 rounded-full bg-zinc-950/85 backdrop-blur-md border border-white/15 text-[10px] font-mono text-emerald-400 font-semibold">
+                                            <span className="absolute top-4 left-4 px-3.5 py-1.5 rounded-full bg-zinc-950/85 backdrop-blur-md border border-white/15 text-[11px] font-mono text-emerald-400 font-semibold">
                                                 {item.category}
                                             </span>
                                         </div>
 
-                                        <div className="p-6 flex-grow flex flex-col justify-between">
+                                        <div className="p-6 sm:p-7 flex-grow flex flex-col justify-between">
                                             <div>
-                                                <h4 className="text-2xl font-black tracking-tight text-white mb-1">{item.name}</h4>
-                                                <p className="text-emerald-400 font-mono text-[11px] mb-3">{item.stack}</p>
-                                                <p className="text-zinc-300 text-xs leading-relaxed mb-5">
+                                                <h4 className="text-2xl font-black tracking-tight text-white mb-1.5">{item.name}</h4>
+                                                <p className="text-emerald-400 font-mono text-xs mb-3.5">{item.stack}</p>
+                                                <p className="text-zinc-300 text-sm sm:text-[15px] leading-relaxed mb-6">
                                                     {item.desc}
                                                 </p>
                                             </div>
 
-                                            <div className="flex gap-2 pt-3 border-t border-white/10">
+                                            <div className="flex flex-col sm:flex-row gap-2.5 pt-4 border-t border-white/10">
                                                 <button
                                                     onClick={() => setActiveModalItem(item)}
-                                                    className="flex-1 bg-white/10 hover:bg-white/20 text-white py-3 rounded-xl font-bold uppercase tracking-wider text-[10px] transition-colors flex items-center justify-center gap-1.5"
+                                                    className="flex-1 bg-white/10 hover:bg-white/20 active:scale-95 text-white py-3.5 px-4 rounded-2xl font-bold uppercase tracking-wider text-xs transition-all flex items-center justify-center gap-2"
                                                 >
-                                                    <Icon name="layers" size={13} /> Arquitetura & Telas
+                                                    <Icon name="layers" size={15} /> Arquitetura & Telas
                                                 </button>
                                                 <a 
                                                     href={item.link}
                                                     target="_blank"
                                                     rel="noopener noreferrer"
-                                                    className="px-4 bg-emerald-500 hover:bg-emerald-400 text-zinc-950 py-3 rounded-xl font-extrabold uppercase tracking-wider text-[10px] transition-colors flex items-center justify-center gap-1.5"
+                                                    className="sm:w-auto bg-emerald-500 hover:bg-emerald-400 active:scale-95 text-zinc-950 py-3.5 px-5 rounded-2xl font-extrabold uppercase tracking-wider text-xs transition-all flex items-center justify-center gap-2"
                                                 >
-                                                    Abrir <Icon name="external-link" size={13} />
+                                                    Abrir <Icon name="external-link" size={15} />
                                                 </a>
                                             </div>
                                         </div>
@@ -718,11 +774,11 @@
                     </section>
 
                     {/* --- SEÇÃO 3: ARQUITETURA, DIAGRAMAS, CERTIFICADOS & LABS --- */}
-                    <section id="architecture-labs" className="py-24 sm:py-32 px-6 max-w-7xl mx-auto border-b border-zinc-200/80">
-                        <div className="flex flex-col md:flex-row justify-between items-start md:items-end mb-14 gap-6">
+                    <section id="architecture-labs" className="py-20 sm:py-32 px-5 sm:px-8 max-w-7xl mx-auto border-b border-zinc-200/80">
+                        <div className="flex flex-col md:flex-row justify-between items-start md:items-end mb-12 sm:mb-14 gap-6">
                             <div>
-                                <span className="text-emerald-600 font-mono text-xs font-bold uppercase tracking-[0.35em] block mb-3">System Design, Certificações & Extensão</span>
-                                <h2 className="text-4xl sm:text-5xl font-serif tracking-tight text-zinc-950">
+                                <span className="text-emerald-600 font-mono text-xs font-bold uppercase tracking-[0.3em] block mb-3">System Design, Certificações & Extensão</span>
+                                <h2 className="text-4xl sm:text-5xl font-serif tracking-tight leading-[1.1] text-zinc-950">
                                     Diagramas, Certificados <br/>& <span className="italic font-normal">Laboratório Prático.</span>
                                 </h2>
                             </div>
@@ -730,9 +786,9 @@
                                 href={ARTIGO_PDF} 
                                 target="_blank" 
                                 rel="noopener noreferrer"
-                                className="inline-flex items-center gap-2.5 px-5 py-3.5 rounded-2xl bg-zinc-950 text-white hover:bg-emerald-600 font-bold text-xs uppercase tracking-wider transition-all shadow-lg"
+                                className="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-6 py-4 rounded-2xl bg-zinc-950 text-white hover:bg-emerald-600 font-bold text-xs uppercase tracking-wider transition-all shadow-lg"
                             >
-                                <Icon name="file-text" size={16} /> Ler Artigo Científico (PDF)
+                                <Icon name="file-text" size={17} /> Ler Artigo Científico (PDF)
                             </a>
                         </div>
 
@@ -742,50 +798,51 @@
                                 <div 
                                     key={idx} 
                                     onClick={() => window.open(diag.img, '_blank')}
-                                    className="group bg-white border border-zinc-200 rounded-2xl overflow-hidden shadow-md hover:shadow-xl transition-all cursor-zoom-in"
+                                    className="group bg-white border border-zinc-200 rounded-3xl overflow-hidden shadow-md hover:shadow-xl transition-all cursor-zoom-in"
                                 >
                                     <div className="aspect-video bg-zinc-900 overflow-hidden relative">
-                                        <img src={diag.img} alt={diag.title} className="w-full h-full object-cover grayscale group-hover:grayscale-0 group-hover:scale-105 transition-all duration-500" />
-                                        <span className="absolute bottom-2 right-2 px-2.5 py-1 rounded-lg bg-black/80 text-white text-[9px] font-mono flex items-center gap-1">
-                                            <Icon name="maximize-2" size={10} /> Ampliar
+                                        <img src={diag.img} alt={diag.title} className="w-full h-full object-cover md:grayscale md:group-hover:grayscale-0 group-hover:scale-105 transition-all duration-500" />
+                                        <span className="absolute bottom-3 right-3 px-3 py-1.5 rounded-xl bg-black/80 text-white text-[10px] font-mono flex items-center gap-1.5">
+                                            <Icon name="maximize-2" size={12} /> Ampliar
                                         </span>
                                     </div>
-                                    <div className="p-5">
-                                        <h4 className="font-bold text-sm text-zinc-900 mb-1">{diag.title}</h4>
-                                        <p className="text-xs text-zinc-500 leading-relaxed">{diag.desc}</p>
+                                    <div className="p-6">
+                                        <h4 className="font-bold text-base text-zinc-900 mb-1.5">{diag.title}</h4>
+                                        <p className="text-sm text-zinc-600 leading-relaxed">{diag.desc}</p>
                                     </div>
                                 </div>
                             ))}
                         </div>
 
-                        {/* NOVA SUBSEÇÃO: CERTIFICAÇÕES OFICIAIS (UX DESIGN, PROJECT MANAGEMENT, PYTHON, IBM DATA) */}
+                        {/* SUBSEÇÃO: CERTIFICAÇÕES OFICIAIS (SCROLL SNAP NATIVO NO MOBILE) */}
                         <div className="mb-14">
                             <div className="mb-6">
-                                <span className="text-emerald-600 font-mono text-[11px] font-bold uppercase tracking-[0.25em] block mb-1">Formações Validadas</span>
-                                <h3 className="text-2xl sm:text-3xl font-serif text-zinc-950">Certificações em UX Design, Gestão de Projetos & Engenharia</h3>
+                                <span className="text-emerald-600 font-mono text-xs font-bold uppercase tracking-[0.25em] block mb-1.5">Formações Validadas</span>
+                                <h3 className="text-3xl sm:text-4xl font-serif text-zinc-950">Certificações em UX Design, Gestão de Projetos & Engenharia</h3>
                             </div>
 
                             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
                                 {certificationsList.map((cert, cIdx) => (
-                                    <div key={cIdx} className="p-6 rounded-3xl bg-white border border-zinc-200/90 shadow-lg flex flex-col justify-between">
+                                    <div key={cIdx} className="p-6 sm:p-7 rounded-3xl bg-white border border-zinc-200/90 shadow-lg flex flex-col justify-between">
                                         <div>
-                                            <span className="inline-block px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 font-mono text-[10px] font-bold uppercase mb-3">
+                                            <span className="inline-block px-3.5 py-1 rounded-full bg-emerald-50 text-emerald-700 font-mono text-[11px] font-bold uppercase mb-3">
                                                 {cert.issuer}
                                             </span>
-                                            <h4 className="text-lg sm:text-xl font-bold text-zinc-900 mb-2">{cert.title}</h4>
-                                            <p className="text-xs sm:text-sm text-zinc-600 leading-relaxed mb-5">{cert.desc}</p>
+                                            <h4 className="text-xl font-bold text-zinc-900 mb-2 leading-snug">{cert.title}</h4>
+                                            <p className="text-sm sm:text-[15px] text-zinc-600 leading-relaxed mb-5">{cert.desc}</p>
                                         </div>
 
-                                        <div className={`grid gap-2.5 ${cert.images.length === 1 ? 'grid-cols-1' : cert.images.length <= 3 ? 'grid-cols-3' : 'grid-cols-3 sm:grid-cols-6'}`}>
+                                        {/* No mobile desliza horizontalmente com tamanho legível; no desktop organiza em grid */}
+                                        <div className={`flex sm:grid gap-3 overflow-x-auto no-scrollbar snap-x pb-1 ${cert.images.length === 1 ? 'sm:grid-cols-1' : cert.images.length <= 3 ? 'sm:grid-cols-3' : 'sm:grid-cols-3'}`}>
                                             {cert.images.map((imgItem, iIdx) => (
                                                 <div 
                                                     key={iIdx}
                                                     onClick={() => window.open(imgItem.src, '_blank')}
-                                                    className="group/cert relative aspect-video rounded-xl overflow-hidden bg-zinc-900 border border-zinc-200 cursor-zoom-in shadow-sm"
+                                                    className={`${cert.images.length === 1 ? 'w-full' : 'min-w-[72%] sm:min-w-0'} snap-start group/cert relative aspect-video rounded-2xl overflow-hidden bg-zinc-900 border border-zinc-200 cursor-zoom-in shadow-sm shrink-0`}
                                                     title={`Clique para ampliar: ${imgItem.label}`}
                                                 >
                                                     <img src={imgItem.src} alt={imgItem.label} className="w-full h-full object-cover group-hover/cert:scale-105 transition-transform duration-300" />
-                                                    <span className="absolute bottom-0 inset-x-0 bg-black/75 text-white text-[8px] font-mono px-1.5 py-0.5 truncate text-center">
+                                                    <span className="absolute bottom-0 inset-x-0 bg-black/80 text-white text-[10px] font-mono px-2.5 py-1 truncate text-center">
                                                         {imgItem.label}
                                                     </span>
                                                 </div>
@@ -801,98 +858,98 @@
                             <div className="p-6 sm:p-8 rounded-3xl bg-white border border-zinc-200/90 shadow-lg flex flex-col justify-between">
                                 <div>
                                     <div className="flex items-center justify-between gap-2 mb-3">
-                                        <span className="px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 font-mono text-[10px] font-bold uppercase">Extensão Universitária</span>
-                                        <span className="text-[11px] font-mono text-zinc-400">CIEP 271</span>
+                                        <span className="px-3.5 py-1 rounded-full bg-emerald-50 text-emerald-700 font-mono text-[11px] font-bold uppercase">Extensão Universitária</span>
+                                        <span className="text-xs font-mono text-zinc-400">CIEP 271</span>
                                     </div>
-                                    <h3 className="text-xl sm:text-2xl font-bold text-zinc-900 mb-2">Oficina Prática de UX Design, Wireframing & Front-End</h3>
-                                    <p className="text-xs sm:text-sm text-zinc-600 leading-relaxed mb-5">
+                                    <h3 className="text-xl sm:text-2xl font-bold text-zinc-900 mb-2.5 leading-snug">Oficina Prática de UX Design, Wireframing & Front-End</h3>
+                                    <p className="text-sm sm:text-[15px] text-zinc-600 leading-relaxed mb-5">
                                         Workshop hands-on ministrado para estudantes do Ensino Médio no Colégio CIEP 271 José Bonifácio Tassara, guiando jovens da prototipação colaborativa à construção de páginas web funcionais.
                                     </p>
                                 </div>
-                                <div className="grid grid-cols-3 gap-2.5">
-                                    <img onClick={() => window.open('/midias/project_ux/ux/fotos_extensão/perfil1.jpeg', '_blank')} src="/midias/project_ux/ux/fotos_extensão/perfil1.jpeg" alt="Oficina CIEP 1" className="aspect-video object-cover rounded-xl cursor-zoom-in hover:opacity-90 border border-zinc-200" />
-                                    <img onClick={() => window.open('/midias/project_ux/ux/fotos_extensão/perfil2.jpeg', '_blank')} src="/midias/project_ux/ux/fotos_extensão/perfil2.jpeg" alt="Oficina CIEP 2" className="aspect-video object-cover rounded-xl cursor-zoom-in hover:opacity-90 border border-zinc-200" />
-                                    <img onClick={() => window.open('/midias/project_ux/ux/fotos_extensão/apresentação2.jpeg', '_blank')} src="/midias/project_ux/ux/fotos_extensão/apresentação2.jpeg" alt="Oficina CIEP 3" className="aspect-video object-cover rounded-xl cursor-zoom-in hover:opacity-90 border border-zinc-200" />
+                                <div className="flex sm:grid sm:grid-cols-3 gap-3 overflow-x-auto no-scrollbar snap-x">
+                                    <img onClick={() => window.open('/midias/project_ux/ux/fotos_extensão/perfil1.jpeg', '_blank')} src="/midias/project_ux/ux/fotos_extensão/perfil1.jpeg" alt="Oficina CIEP 1" className="min-w-[70%] sm:min-w-0 snap-start aspect-video object-cover rounded-2xl cursor-zoom-in border border-zinc-200 shrink-0" />
+                                    <img onClick={() => window.open('/midias/project_ux/ux/fotos_extensão/perfil2.jpeg', '_blank')} src="/midias/project_ux/ux/fotos_extensão/perfil2.jpeg" alt="Oficina CIEP 2" className="min-w-[70%] sm:min-w-0 snap-start aspect-video object-cover rounded-2xl cursor-zoom-in border border-zinc-200 shrink-0" />
+                                    <img onClick={() => window.open('/midias/project_ux/ux/fotos_extensão/apresentação2.jpeg', '_blank')} src="/midias/project_ux/ux/fotos_extensão/apresentação2.jpeg" alt="Oficina CIEP 3" className="min-w-[70%] sm:min-w-0 snap-start aspect-video object-cover rounded-2xl cursor-zoom-in border border-zinc-200 shrink-0" />
                                 </div>
                             </div>
 
                             <div className="p-6 sm:p-8 rounded-3xl bg-white border border-zinc-200/90 shadow-lg flex flex-col justify-between">
                                 <div>
                                     <div className="flex items-center justify-between gap-2 mb-3">
-                                        <span className="px-3 py-1 rounded-full bg-zinc-100 text-zinc-800 font-mono text-[10px] font-bold uppercase">Python & Lógica</span>
-                                        <span className="text-[11px] font-mono text-zinc-400">Jupyter Notebook</span>
+                                        <span className="px-3.5 py-1 rounded-full bg-zinc-100 text-zinc-800 font-mono text-[11px] font-bold uppercase">Python & Lógica</span>
+                                        <span className="text-xs font-mono text-zinc-400">Jupyter Notebook</span>
                                     </div>
-                                    <h3 className="text-xl sm:text-2xl font-bold text-zinc-900 mb-2">Maratona de 100 Algoritmos & Estruturas de Dados</h3>
-                                    <p className="text-xs sm:text-sm text-zinc-600 leading-relaxed mb-5">
+                                    <h3 className="text-xl sm:text-2xl font-bold text-zinc-900 mb-2.5 leading-snug">Maratona de 100 Algoritmos & Estruturas de Dados</h3>
+                                    <p className="text-sm sm:text-[15px] text-zinc-600 leading-relaxed mb-5">
                                         Resolução intensiva de problemas no Jupyter Notebook (simuladores de caixa eletrônico, geradores criptográficos, APIs assíncronas e análise de dados), consolidando raciocínio algorítmico.
                                     </p>
                                 </div>
-                                <div className="grid grid-cols-3 gap-2.5">
-                                    <img onClick={() => window.open('/midias/project_codes/python/exerc_py1.png', '_blank')} src="/midias/project_codes/python/exerc_py1.png" alt="Exercício Python 1" className="aspect-video object-cover rounded-xl cursor-zoom-in hover:opacity-90 border border-zinc-200" />
-                                    <img onClick={() => window.open('/midias/project_codes/python/exer_py2.png', '_blank')} src="/midias/project_codes/python/exer_py2.png" alt="Exercício Python 2" className="aspect-video object-cover rounded-xl cursor-zoom-in hover:opacity-90 border border-zinc-200" />
-                                    <img onClick={() => window.open('/midias/project_codes/python/exerc_py3.png', '_blank')} src="/midias/project_codes/python/exerc_py3.png" alt="Exercício Python 3" className="aspect-video object-cover rounded-xl cursor-zoom-in hover:opacity-90 border border-zinc-200" />
+                                <div className="flex sm:grid sm:grid-cols-3 gap-3 overflow-x-auto no-scrollbar snap-x">
+                                    <img onClick={() => window.open('/midias/project_codes/python/exerc_py1.png', '_blank')} src="/midias/project_codes/python/exerc_py1.png" alt="Exercício Python 1" className="min-w-[70%] sm:min-w-0 snap-start aspect-video object-cover rounded-2xl cursor-zoom-in border border-zinc-200 shrink-0" />
+                                    <img onClick={() => window.open('/midias/project_codes/python/exer_py2.png', '_blank')} src="/midias/project_codes/python/exer_py2.png" alt="Exercício Python 2" className="min-w-[70%] sm:min-w-0 snap-start aspect-video object-cover rounded-2xl cursor-zoom-in border border-zinc-200 shrink-0" />
+                                    <img onClick={() => window.open('/midias/project_codes/python/exerc_py3.png', '_blank')} src="/midias/project_codes/python/exerc_py3.png" alt="Exercício Python 3" className="min-w-[70%] sm:min-w-0 snap-start aspect-video object-cover rounded-2xl cursor-zoom-in border border-zinc-200 shrink-0" />
                                 </div>
                             </div>
                         </div>
                     </section>
 
                     {/* --- SEÇÃO 4: CREDENCIAIS, STACK & CONTATO DIRETO --- */}
-                    <section id="credentials" className="py-24 sm:py-32 px-6 max-w-7xl mx-auto">
-                        <div className="grid lg:grid-cols-2 gap-16 items-center">
+                    <section id="credentials" className="py-20 sm:py-32 px-5 sm:px-8 max-w-7xl mx-auto">
+                        <div className="grid lg:grid-cols-2 gap-12 lg:gap-16 items-center">
                             <div>
                                 <span className="text-emerald-600 font-mono text-xs font-bold uppercase tracking-[0.3em] block mb-3">Autoridade Técnica</span>
-                                <h2 className="text-4xl sm:text-5xl font-serif mb-10 tracking-tight text-zinc-950">
+                                <h2 className="text-4xl sm:text-5xl font-serif mb-10 tracking-tight leading-[1.1] text-zinc-950">
                                     Arquitetura, Código <br/>& <span className="italic font-normal">Conexão Direta.</span>
                                 </h2>
 
                                 <div className="space-y-8">
-                                    <div className="flex gap-5">
-                                        <div className="w-14 h-14 bg-white shadow-lg border border-zinc-100 rounded-2xl flex items-center justify-center text-emerald-600 shrink-0">
-                                            <Icon name="layers" />
+                                    <div className="flex gap-4 sm:gap-5">
+                                        <div className="w-12 h-12 sm:w-14 sm:h-14 bg-white shadow-lg border border-zinc-100 rounded-2xl flex items-center justify-center text-emerald-600 shrink-0">
+                                            <Icon name="layers" size={22} />
                                         </div>
                                         <div>
                                             <h4 className="font-bold text-lg text-zinc-900 mb-1">Stack Principal</h4>
-                                            <p className="text-zinc-500 text-sm leading-relaxed">
+                                            <p className="text-zinc-600 text-sm sm:text-[15px] leading-relaxed">
                                                 Next.js, React, TypeScript, Node.js, Python, SQL (PostgreSQL / Supabase / SQLite / MySQL), Prisma, Docker, Git/GitHub, n8n, LLMs e Figma.
                                             </p>
                                         </div>
                                     </div>
 
-                                    <div className="flex gap-5">
-                                        <div className="w-14 h-14 bg-white shadow-lg border border-zinc-100 rounded-2xl flex items-center justify-center text-emerald-600 shrink-0">
-                                            <Icon name="award" />
+                                    <div className="flex gap-4 sm:gap-5">
+                                        <div className="w-12 h-12 sm:w-14 sm:h-14 bg-white shadow-lg border border-zinc-100 rounded-2xl flex items-center justify-center text-emerald-600 shrink-0">
+                                            <Icon name="award" size={22} />
                                         </div>
                                         <div>
                                             <h4 className="font-bold text-lg text-zinc-900 mb-1">Formação & Certificações Oficiais</h4>
-                                            <p className="text-zinc-500 text-sm leading-relaxed">
+                                            <p className="text-zinc-600 text-sm sm:text-[15px] leading-relaxed">
                                                 Engenharia de Software (6º Período — UNOPAR) • Certificações Google em UX Design, Project Management e Data Analytics • IBM Data Analytics.
                                             </p>
                                         </div>
                                     </div>
 
-                                    <div className="flex gap-5">
-                                        <div className="w-14 h-14 bg-white shadow-lg border border-zinc-100 rounded-2xl flex items-center justify-center text-emerald-600 shrink-0">
-                                            <Icon name="map-pin" />
+                                    <div className="flex gap-4 sm:gap-5">
+                                        <div className="w-12 h-12 sm:w-14 sm:h-14 bg-white shadow-lg border border-zinc-100 rounded-2xl flex items-center justify-center text-emerald-600 shrink-0">
+                                            <Icon name="map-pin" size={22} />
                                         </div>
                                         <div>
                                             <h4 className="font-bold text-lg text-zinc-900 mb-1">Base & Atuação</h4>
-                                            <p className="text-zinc-500 text-sm leading-relaxed">
+                                            <p className="text-zinc-600 text-sm sm:text-[15px] leading-relaxed">
                                                 Conceição de Macabu – RJ • Disponível para atuação Remota (Brasil & Internacional) ou Híbrida.
                                             </p>
                                         </div>
                                     </div>
                                 </div>
 
-                                {/* Redes Sociais (LinkedIn e GitHub com SVG garantido) */}
-                                <div className="mt-12 flex flex-wrap items-center gap-3">
+                                {/* Redes Sociais (Alvos de toque amplos no mobile) */}
+                                <div className="mt-10 grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-3">
                                     <a 
                                         href="https://www.linkedin.com/in/jn-tito-neto-742385126"
                                         target="_blank"
                                         rel="noopener noreferrer"
                                         aria-label="LinkedIn"
-                                        className="inline-flex items-center gap-2.5 px-5 py-3.5 border border-zinc-200 bg-white rounded-2xl hover:border-emerald-500 hover:bg-emerald-50/40 text-zinc-900 font-bold text-xs uppercase tracking-wider transition-all shadow-sm"
+                                        className="inline-flex items-center justify-center gap-2.5 px-6 py-4 border border-zinc-200 bg-white rounded-2xl hover:border-emerald-500 hover:bg-emerald-50/40 active:scale-95 text-zinc-900 font-bold text-xs uppercase tracking-wider transition-all shadow-sm"
                                     >
-                                        <LinkedInSVG size={18} />
+                                        <LinkedInSVG size={20} />
                                         <span>LinkedIn</span>
                                     </a>
                                     <a 
@@ -900,37 +957,37 @@
                                         target="_blank"
                                         rel="noopener noreferrer"
                                         aria-label="GitHub"
-                                        className="inline-flex items-center gap-2.5 px-5 py-3.5 border border-zinc-200 bg-white rounded-2xl hover:border-emerald-500 hover:bg-emerald-50/40 text-zinc-900 font-bold text-xs uppercase tracking-wider transition-all shadow-sm"
+                                        className="inline-flex items-center justify-center gap-2.5 px-6 py-4 border border-zinc-200 bg-white rounded-2xl hover:border-emerald-500 hover:bg-emerald-50/40 active:scale-95 text-zinc-900 font-bold text-xs uppercase tracking-wider transition-all shadow-sm"
                                     >
-                                        <GitHubSVG size={18} />
+                                        <GitHubSVG size={20} />
                                         <span>GitHub</span>
                                     </a>
                                 </div>
                             </div>
 
                             {/* Card Visual de Resumo Executivo */}
-                            <div className="rounded-[2.5rem] overflow-hidden shadow-2xl relative border-8 border-white bg-zinc-950 text-white p-8 sm:p-12 flex flex-col justify-between min-h-[460px]">
+                            <div className="rounded-[2.2rem] overflow-hidden shadow-2xl relative border-4 sm:border-8 border-white bg-zinc-950 text-white p-7 sm:p-12 flex flex-col justify-between min-h-[420px] sm:min-h-[460px]">
                                 <div className="absolute inset-0 bg-[url('https://images.unsplash.com/photo-1518770660439-4636190af475?q=80&w=1740&auto=format&fit=crop')] bg-cover bg-center opacity-20"></div>
                                 <div className="relative z-10">
-                                    <span className="px-3 py-1 rounded-full bg-emerald-500/20 border border-emerald-400/30 text-emerald-300 font-mono text-[10px] uppercase tracking-widest">
+                                    <span className="px-3.5 py-1.5 rounded-full bg-emerald-500/20 border border-emerald-400/30 text-emerald-300 font-mono text-[11px] uppercase tracking-widest">
                                         Disponível para Projetos & Posições
                                     </span>
-                                    <h3 className="text-3xl sm:text-4xl font-serif mt-6 leading-snug">
+                                    <h3 className="text-2xl sm:text-4xl font-serif mt-6 leading-snug">
                                         "Não basta escrever código; é preciso construir o <span className="italic text-emerald-400">produto certo</span> com velocidade e arquitetura."
                                     </h3>
                                 </div>
 
-                                <div className="relative z-10 pt-8 mt-8 border-t border-white/15 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                                <div className="relative z-10 pt-7 mt-8 border-t border-white/15 flex flex-col gap-5">
                                     <div>
                                         <p className="text-xs font-mono text-zinc-400">E-mail direto</p>
-                                        <p className="text-sm font-bold text-white">magnetotito@gmail.com</p>
+                                        <p className="text-base font-bold text-white select-all">magnetotito@gmail.com</p>
                                     </div>
-                                    <div className="flex flex-wrap gap-2">
+                                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                                         <a 
                                             href={CURRICULO_GERAL} 
                                             target="_blank" 
                                             rel="noopener noreferrer"
-                                            className="px-4 py-3 rounded-xl bg-white text-zinc-950 font-extrabold text-[10px] uppercase tracking-wider hover:bg-emerald-400 transition-colors text-center"
+                                            className="px-5 py-3.5 rounded-2xl bg-white text-zinc-950 font-extrabold text-xs uppercase tracking-wider hover:bg-emerald-400 transition-colors text-center"
                                         >
                                             CV Product / Dev
                                         </a>
@@ -938,7 +995,7 @@
                                             href={CURRICULO_CX} 
                                             target="_blank" 
                                             rel="noopener noreferrer"
-                                            className="px-4 py-3 rounded-xl bg-white/10 text-white border border-white/20 font-extrabold text-[10px] uppercase tracking-wider hover:bg-white/20 transition-colors text-center"
+                                            className="px-5 py-3.5 rounded-2xl bg-white/10 text-white border border-white/20 font-extrabold text-xs uppercase tracking-wider hover:bg-white/20 transition-colors text-center"
                                         >
                                             CV Suporte / CX
                                         </a>
@@ -949,20 +1006,20 @@
                     </section>
 
                     {/* --- FOOTER --- */}
-                    <footer className="py-16 bg-white border-t border-zinc-200/70">
+                    <footer className="py-14 pb-24 sm:pb-16 bg-white border-t border-zinc-200/70">
                         <div className="max-w-7xl mx-auto px-6 flex flex-col md:flex-row justify-between items-center gap-8">
                             <div className="text-center md:text-left">
                                 <h2 className="text-2xl font-extrabold tracking-tighter uppercase mb-2 text-zinc-950">Juraci Tito Neto.</h2>
-                                <p className="text-zinc-500 text-xs italic">Product Builder • AI & Full-Stack Software Engineer</p>
+                                <p className="text-zinc-500 text-sm italic">Product Builder • AI & Full-Stack Software Engineer</p>
                             </div>
-                            <div className="flex flex-wrap justify-center gap-6 text-[10px] font-bold tracking-[0.2em] uppercase text-zinc-500">
-                                <button onClick={() => scrollTo('product-process')} className="hover:text-emerald-600 transition-colors">Product & CX</button>
-                                <button onClick={() => scrollTo('shipped-builds')} className="hover:text-emerald-600 transition-colors">Builds</button>
-                                <button onClick={() => scrollTo('architecture-labs')} className="hover:text-emerald-600 transition-colors">Certificados</button>
-                                <button onClick={() => scrollTo('credentials')} className="hover:text-emerald-600 transition-colors">Contato</button>
+                            <div className="flex flex-wrap justify-center gap-6 text-xs font-bold tracking-[0.18em] uppercase text-zinc-500">
+                                <button onClick={() => scrollTo('product-process')} className="hover:text-emerald-600 transition-colors py-1">Product & CX</button>
+                                <button onClick={() => scrollTo('shipped-builds')} className="hover:text-emerald-600 transition-colors py-1">Builds</button>
+                                <button onClick={() => scrollTo('architecture-labs')} className="hover:text-emerald-600 transition-colors py-1">Certificados</button>
+                                <button onClick={() => scrollTo('credentials')} className="hover:text-emerald-600 transition-colors py-1">Contato</button>
                             </div>
                             <div className="text-center md:text-right">
-                                <p className="text-[10px] text-zinc-400 uppercase tracking-widest mb-1">Architected by</p>
+                                <p className="text-[11px] text-zinc-400 uppercase tracking-widest mb-1">Architected by</p>
                                 <a href="https://uup-site.vercel.app/" target="_blank" rel="noopener noreferrer" className="text-sm font-extrabold text-zinc-900">
                                     UUP <span className="text-emerald-600">SOFTWARE SOLUTIONS</span>
                                 </a>
@@ -974,33 +1031,37 @@
                     {activeModalItem && (
                         <div 
                             onClick={() => setActiveModalItem(null)}
-                            className="fixed inset-0 bg-zinc-950/85 backdrop-blur-md z-[230] flex items-center justify-center p-4 sm:p-6"
+                            className="fixed inset-0 bg-zinc-950/90 backdrop-blur-md z-[230] flex items-end sm:items-center justify-center p-0 sm:p-6"
                         >
                             <div 
                                 onClick={(e) => e.stopPropagation()}
-                                className="w-full max-w-3xl max-h-[88dvh] overflow-y-auto bg-zinc-900 border border-white/15 rounded-3xl p-6 sm:p-8 text-white shadow-2xl"
+                                className="w-full max-w-3xl max-h-[92dvh] overflow-y-auto bg-zinc-900 border-t sm:border border-white/15 rounded-t-3xl sm:rounded-3xl p-6 sm:p-8 text-white shadow-2xl"
+                                style={{ paddingBottom: 'max(1.5rem, env(safe-area-inset-bottom))' }}
                             >
+                                {/* Indicador de arraste mobile */}
+                                <div className="w-12 h-1.5 bg-white/20 rounded-full mx-auto mb-5 sm:hidden"></div>
+
                                 <div className="flex items-start justify-between gap-4 pb-4 mb-5 border-b border-white/10">
                                     <div>
-                                        <span className="font-mono text-[10px] uppercase tracking-widest text-emerald-400 block mb-1">{activeModalItem.category}</span>
+                                        <span className="font-mono text-xs uppercase tracking-widest text-emerald-400 block mb-1">{activeModalItem.category}</span>
                                         <h3 className="text-2xl sm:text-3xl font-black tracking-tight">{activeModalItem.name}</h3>
                                         <p className="font-mono text-xs text-zinc-400 mt-1">{activeModalItem.stack}</p>
                                     </div>
                                     <button 
                                         onClick={() => setActiveModalItem(null)} 
                                         aria-label="Fechar Modal"
-                                        className="w-10 h-10 rounded-xl bg-white/10 hover:bg-white/20 flex items-center justify-center shrink-0"
+                                        className="w-11 h-11 rounded-2xl bg-white/10 hover:bg-white/20 flex items-center justify-center shrink-0 active:scale-90"
                                     >
-                                        <Icon name="x" size={18} />
+                                        <Icon name="x" size={20} />
                                     </button>
                                 </div>
 
-                                <p className="text-sm text-zinc-200 leading-relaxed mb-6">{activeModalItem.desc}</p>
+                                <p className="text-sm sm:text-base text-zinc-200 leading-relaxed mb-6">{activeModalItem.desc}</p>
 
-                                <div className="space-y-2.5 mb-6">
-                                    <span className="font-mono text-[10px] uppercase tracking-widest text-zinc-400 block">Destaques de Engenharia & Produto</span>
+                                <div className="space-y-3 mb-6">
+                                    <span className="font-mono text-xs uppercase tracking-widest text-zinc-400 block">Destaques de Engenharia & Produto</span>
                                     {activeModalItem.highlights.map((h, i) => (
-                                        <div key={i} className="p-3.5 rounded-xl bg-white/[0.04] border border-white/10 text-xs text-zinc-200 leading-relaxed flex items-start gap-2.5">
+                                        <div key={i} className="p-4 rounded-2xl bg-white/[0.04] border border-white/10 text-sm text-zinc-200 leading-relaxed flex items-start gap-2.5">
                                             <span className="text-emerald-400 font-bold mt-0.5">•</span>
                                             <span>{h}</span>
                                         </div>
@@ -1009,28 +1070,28 @@
 
                                 {activeModalItem.screens && activeModalItem.screens.length > 0 && (
                                     <div className="mb-6">
-                                        <span className="font-mono text-[10px] uppercase tracking-widest text-zinc-400 block mb-3">Capturas de Tela & Evidências (Clique para ampliar)</span>
-                                        <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                                        <span className="font-mono text-xs uppercase tracking-widest text-zinc-400 block mb-3">Capturas de Tela & Evidências (Deslize ou clique)</span>
+                                        <div className="flex sm:grid sm:grid-cols-3 gap-3 overflow-x-auto no-scrollbar snap-x pb-1">
                                             {activeModalItem.screens.map((sc, sIdx) => (
                                                 <div 
                                                     key={sIdx} 
                                                     onClick={() => window.open(sc.src, '_blank')}
-                                                    className="group rounded-xl overflow-hidden bg-black border border-white/10 cursor-zoom-in"
+                                                    className="min-w-[75%] sm:min-w-0 snap-start group rounded-2xl overflow-hidden bg-black border border-white/10 cursor-zoom-in shrink-0"
                                                 >
                                                     <div className="aspect-video overflow-hidden">
                                                         <img src={sc.src} alt={sc.caption} className="w-full h-full object-cover group-hover:scale-105 transition-transform" />
                                                     </div>
-                                                    <span className="block text-[10px] font-mono text-zinc-400 text-center py-1.5 px-2 truncate">{sc.caption}</span>
+                                                    <span className="block text-xs font-mono text-zinc-300 text-center py-2 px-2 truncate">{sc.caption}</span>
                                                 </div>
                                             ))}
                                         </div>
                                     </div>
                                 )}
 
-                                <div className="flex flex-wrap justify-end gap-3 pt-4 border-t border-white/10">
+                                <div className="flex flex-col sm:flex-row justify-end gap-3 pt-4 border-t border-white/10">
                                     <button 
                                         onClick={() => setActiveModalItem(null)}
-                                        className="px-5 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-bold uppercase tracking-wider"
+                                        className="w-full sm:w-auto px-6 py-3.5 rounded-2xl bg-white/10 hover:bg-white/20 text-xs font-bold uppercase tracking-wider"
                                     >
                                         Fechar
                                     </button>
@@ -1038,28 +1099,32 @@
                                         href={activeModalItem.link}
                                         target="_blank"
                                         rel="noopener noreferrer"
-                                        className="px-6 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-extrabold text-xs uppercase tracking-wider inline-flex items-center gap-2"
+                                        className="w-full sm:w-auto px-6 py-3.5 rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-extrabold text-xs uppercase tracking-wider inline-flex items-center justify-center gap-2"
                                     >
-                                        Acessar em Produção <Icon name="external-link" size={14} />
+                                        Acessar em Produção <Icon name="external-link" size={15} />
                                     </a>
                                 </div>
                             </div>
                         </div>
                     )}
 
-                    {/* ================= JANELA DO CHAT (INTEGRADA AO js/chat.js + WHATSAPP) ================= */}
+                    {/* ================= JANELA DO CHAT (NATIVA FULLSCREEN NO MOBILE + WEB EXPANDIDA) ================= */}
                     {chatOpen && (
-                        <div className="fixed inset-x-3 bottom-3 top-14 sm:inset-auto sm:bottom-24 sm:right-6 z-[220] w-auto h-auto sm:w-[430px] sm:h-[580px] sm:max-h-[82dvh] bg-zinc-950/95 backdrop-blur-2xl rounded-3xl border border-white/15 shadow-[0_25px_80px_rgba(0,0,0,0.95)] flex flex-col overflow-hidden text-white">
+                        <div className="fixed inset-0 sm:inset-auto sm:bottom-24 sm:right-6 z-[240] w-full h-[100dvh] sm:w-[440px] sm:h-[600px] sm:max-h-[82dvh] bg-zinc-950 sm:bg-zinc-950/95 backdrop-blur-2xl rounded-none sm:rounded-3xl sm:border sm:border-white/15 shadow-[0_25px_80px_rgba(0,0,0,0.95)] flex flex-col overflow-hidden text-white">
                             
-                            <div className="px-4 py-3.5 border-b border-white/10 flex items-center justify-between bg-white/[0.03] shrink-0">
-                                <div className="flex items-center gap-2.5">
-                                    <div className="w-9 h-9 rounded-xl bg-emerald-500/15 border border-emerald-400/30 flex items-center justify-center text-emerald-400">
-                                        <Icon name="bot" size={18} />
+                            {/* Cabeçalho do Chat com Safe Area Superior */}
+                            <div 
+                                className="px-4 sm:px-5 py-4 border-b border-white/10 flex items-center justify-between bg-white/[0.03] shrink-0"
+                                style={{ paddingTop: 'max(1rem, env(safe-area-inset-top))' }}
+                            >
+                                <div className="flex items-center gap-3">
+                                    <div className="w-10 h-10 rounded-2xl bg-emerald-500/15 border border-emerald-400/30 flex items-center justify-center text-emerald-400">
+                                        <Icon name="bot" size={20} />
                                     </div>
                                     <div>
-                                        <h3 className="text-xs font-extrabold uppercase tracking-wider text-white">IA do Tito</h3>
-                                        <span className="flex items-center gap-1.5 text-[10px] text-emerald-400 font-mono">
-                                            <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span> Online agora
+                                        <h3 className="text-sm font-extrabold uppercase tracking-wider text-white">IA do Tito</h3>
+                                        <span className="flex items-center gap-1.5 text-xs text-emerald-400 font-mono">
+                                            <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span> Online agora
                                         </span>
                                     </div>
                                 </div>
@@ -1067,34 +1132,35 @@
                                 <div className="flex items-center gap-2">
                                     <button 
                                         onClick={() => abrirWhatsapp("Olá Tito! Estava conversando com a IA do seu portfólio e gostaria de falar diretamente com você.")}
-                                        className="px-3 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-extrabold text-[10px] uppercase tracking-wider flex items-center gap-1.5 transition-all active:scale-95 shadow-md"
+                                        className="px-3.5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-extrabold text-xs uppercase tracking-wider flex items-center gap-1.5 transition-all active:scale-95 shadow-md"
                                     >
-                                        <Icon name="phone-call" size={12} /> WhatsApp
+                                        <Icon name="phone-call" size={14} /> WhatsApp
                                     </button>
 
                                     <button 
                                         onClick={() => setChatOpen(false)} 
                                         aria-label="Fechar Chat"
-                                        className="w-8 h-8 rounded-xl bg-white/10 hover:bg-white/20 text-zinc-300 hover:text-white flex items-center justify-center transition-all"
+                                        className="w-10 h-10 rounded-xl bg-white/10 hover:bg-white/20 text-zinc-300 hover:text-white flex items-center justify-center transition-all active:scale-90"
                                     >
-                                        <Icon name="x" size={16} />
+                                        <Icon name="x" size={18} />
                                     </button>
                                 </div>
                             </div>
 
-                            <div className="flex-grow p-4 overflow-y-auto space-y-3.5 text-xs sm:text-sm">
+                            {/* Área de Mensagens */}
+                            <div className="flex-grow p-4 sm:p-5 overflow-y-auto space-y-4 text-sm sm:text-[15px]">
                                 {messages.map((msg) => (
                                     <div key={msg.id} className={`flex flex-col ${msg.sender === "user" ? "items-end" : "items-start"}`}>
                                         <div className={`flex items-start gap-2.5 max-w-[88%] ${msg.sender === "user" ? "flex-row-reverse" : ""}`}>
                                             {msg.sender === "ai" && (
-                                                <div className="w-7 h-7 rounded-lg bg-zinc-800 border border-white/10 flex items-center justify-center shrink-0 text-emerald-400 mt-0.5">
-                                                    <Icon name="bot" size={14} />
+                                                <div className="w-8 h-8 rounded-xl bg-zinc-800 border border-white/10 flex items-center justify-center shrink-0 text-emerald-400 mt-0.5">
+                                                    <Icon name="bot" size={16} />
                                                 </div>
                                             )}
-                                            <div className={`p-3.5 rounded-2xl leading-relaxed ${
+                                            <div className={`p-4 rounded-2xl leading-relaxed ${
                                                 msg.sender === "user"
                                                     ? "bg-emerald-500 text-zinc-950 font-medium rounded-tr-sm"
-                                                    : "bg-white/[0.06] border border-white/10 text-zinc-200 rounded-tl-sm"
+                                                    : "bg-white/[0.06] border border-white/10 text-zinc-100 rounded-tl-sm"
                                             }`}>
                                                 <p>
                                                     {msg.sender === "ai" ? <FormattedMessage text={msg.text} /> : msg.text}
@@ -1103,9 +1169,9 @@
                                                 {msg.ctaWhatsapp && (
                                                     <button
                                                         onClick={() => abrirWhatsapp(`Olá Tito! Perguntei no chat do seu portfólio sobre: "${msg.contextoUsuario || "contato"}". Podemos conversar?`)}
-                                                        className="mt-3 w-full py-2.5 px-3.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-extrabold text-[11px] uppercase tracking-wider flex items-center justify-center gap-2 transition-all shadow-lg"
+                                                        className="mt-3.5 w-full py-3 px-4 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-extrabold text-xs uppercase tracking-wider flex items-center justify-center gap-2 transition-all shadow-lg"
                                                     >
-                                                        <Icon name="message-circle" size={15} /> Continuar no WhatsApp
+                                                        <Icon name="message-circle" size={16} /> Continuar no WhatsApp
                                                     </button>
                                                 )}
                                             </div>
@@ -1114,46 +1180,52 @@
                                 ))}
 
                                 {isTyping && (
-                                    <div className="flex items-center gap-2 text-zinc-400 text-xs italic pl-9">
+                                    <div className="flex items-center gap-2 text-zinc-400 text-sm italic pl-10">
                                         Analisando...
                                     </div>
                                 )}
 
-                                <div className="flex flex-wrap gap-1.5 pt-2 pl-9">
-                                    <button onClick={() => handleSendMessage("projetos")} className="px-2.5 py-1.5 rounded-lg bg-white/5 hover:bg-white/15 border border-white/10 text-[10px] font-mono uppercase text-zinc-300 transition-all">Projetos</button>
-                                    <button onClick={() => handleSendMessage("skills")} className="px-2.5 py-1.5 rounded-lg bg-white/5 hover:bg-white/15 border border-white/10 text-[10px] font-mono uppercase text-zinc-300 transition-all">Stack & IA</button>
-                                    <button onClick={() => handleSendMessage("experiencia")} className="px-2.5 py-1.5 rounded-lg bg-white/5 hover:bg-white/15 border border-white/10 text-[10px] font-mono uppercase text-zinc-300 transition-all">Suporte & CX</button>
-                                    <button onClick={() => handleSendMessage("contato")} className="px-2.5 py-1.5 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-400/30 text-[10px] font-mono uppercase text-emerald-300 transition-all">Falar no WhatsApp</button>
+                                {/* Chips de Atalhos Rápidos com toque confortável */}
+                                <div className="flex flex-wrap gap-2 pt-2 pl-10">
+                                    <button onClick={() => handleSendMessage("projetos")} className="px-3.5 py-2 rounded-xl bg-white/5 hover:bg-white/15 border border-white/10 text-xs font-mono uppercase text-zinc-200 transition-all active:scale-95">Projetos</button>
+                                    <button onClick={() => handleSendMessage("skills")} className="px-3.5 py-2 rounded-xl bg-white/5 hover:bg-white/15 border border-white/10 text-xs font-mono uppercase text-zinc-200 transition-all active:scale-95">Stack & IA</button>
+                                    <button onClick={() => handleSendMessage("experiencia")} className="px-3.5 py-2 rounded-xl bg-white/5 hover:bg-white/15 border border-white/10 text-xs font-mono uppercase text-zinc-200 transition-all active:scale-95">Suporte & CX</button>
+                                    <button onClick={() => handleSendMessage("contato")} className="px-3.5 py-2 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-400/30 text-xs font-mono uppercase text-emerald-300 transition-all active:scale-95">Falar no WhatsApp</button>
                                 </div>
 
                                 <div ref={messagesEndRef} />
                             </div>
 
+                            {/* Input de Mensagem com text-base (16px) para evitar zoom automático no iOS/Android */}
                             <form 
                                 onSubmit={(e) => { e.preventDefault(); handleSendMessage(); }}
-                                className="p-3 border-t border-white/10 bg-zinc-950 flex items-center gap-2 shrink-0"
+                                className="p-3.5 sm:p-4 border-t border-white/10 bg-zinc-950 flex items-center gap-2.5 shrink-0"
+                                style={{ paddingBottom: 'max(0.9rem, env(safe-area-inset-bottom))' }}
                             >
                                 <input 
                                     ref={inputRef}
                                     type="text"
                                     value={chatInput}
                                     onChange={(e) => setChatInput(e.target.value)}
-                                    placeholder="Pergunte sobre projetos, IA, CX, vagas..."
-                                    className="flex-grow bg-white/[0.06] border border-white/15 rounded-xl px-3.5 py-2.5 text-xs sm:text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-emerald-400 transition-colors"
+                                    placeholder="Pergunte sobre projetos, IA, CX..."
+                                    className="flex-grow bg-white/[0.07] border border-white/15 rounded-2xl px-4 py-3 text-base sm:text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-emerald-400 transition-colors"
                                 />
                                 <button 
                                     type="submit"
                                     aria-label="Enviar Mensagem"
-                                    className="w-10 h-10 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-zinc-950 flex items-center justify-center transition-all active:scale-95 shrink-0"
+                                    className="w-12 h-12 sm:w-11 sm:h-11 rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-zinc-950 flex items-center justify-center transition-all active:scale-90 shrink-0 shadow-md"
                                 >
-                                    <Icon name="send" size={16} />
+                                    <Icon name="send" size={18} />
                                 </button>
                             </form>
                         </div>
                     )}
 
                     {/* ================= BOTÃO FLUTUANTE DO CHAT ================= */}
-                    <div className="fixed bottom-6 right-6 z-[210] flex items-center group">
+                    <div 
+                        className="fixed bottom-5 right-5 sm:bottom-6 sm:right-6 z-[210] flex items-center group"
+                        style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}
+                    >
                         <span className="hidden md:inline-block mr-3 px-3.5 py-2 rounded-xl bg-zinc-950/90 backdrop-blur-md border border-white/15 text-[11px] font-mono font-bold uppercase tracking-wider text-zinc-200 opacity-0 group-hover:opacity-100 -translate-x-2 group-hover:translate-x-0 transition-all duration-300 pointer-events-none shadow-2xl">
                             {chatOpen ? "Fechar Chat" : "Chat IA • Tito Neto"}
                         </span>
@@ -1161,13 +1233,13 @@
                         <button 
                             onClick={() => setChatOpen((prev) => !prev)}
                             aria-label="Abrir Chat com IA"
-                            className="relative w-14 h-14 sm:w-16 sm:h-16 bg-zinc-950 hover:bg-zinc-900 text-white border border-white/20 rounded-full flex items-center justify-center shadow-[0_15px_40px_rgba(0,0,0,0.6)] hover:scale-110 active:scale-95 transition-all cursor-pointer"
+                            className="relative w-14 h-14 sm:w-16 sm:h-16 bg-zinc-950 hover:bg-zinc-900 text-white border border-white/20 rounded-full flex items-center justify-center shadow-[0_15px_40px_rgba(0,0,0,0.65)] hover:scale-110 active:scale-95 transition-all cursor-pointer"
                         >
                             <Icon name={chatOpen ? "x" : "bot"} size={28} className="text-emerald-400" />
                             {!chatOpen && (
-                                <span className="absolute top-1 right-1 flex h-3 w-3">
+                                <span className="absolute top-1 right-1 flex h-3.5 w-3.5">
                                     <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-                                    <span className="relative inline-flex rounded-full h-3 w-3 bg-emerald-500"></span>
+                                    <span className="relative inline-flex rounded-full h-3.5 w-3.5 bg-emerald-500"></span>
                                 </span>
                             )}
                         </button>
