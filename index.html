@@ -54,6 +54,26 @@
         ::-webkit-scrollbar { width: 6px; }
         ::-webkit-scrollbar-track { background: #09090b; }
         ::-webkit-scrollbar-thumb { background: #10b981; border-radius: 10px; }
+        
+                /* Aumenta toda a escala da interface apenas no mobile */
+        html {
+            font-size: 18px; /* Padrão é 16px — 18px aumenta fontes, botões e espaçamentos em ~12,5% */
+            -webkit-text-size-adjust: 100%;
+            overflow-x: hidden;
+        }
+
+        @media (min-width: 1024px) {
+            html {
+                font-size: 16px; /* Mantém o tamanho original no desktop */
+            }
+        }
+
+        body {
+            overflow-x: hidden;
+            width: 100%;
+        }
+            
+    
     </style>
 </head>
 <body class="bg-[#faf9f6] text-zinc-900 overflow-x-hidden antialiased">
@@ -122,6 +142,23 @@
             const [selectedPillar, setSelectedPillar] = useState(null);
             const [activeModalItem, setActiveModalItem] = useState(null);
 
+        // Controla qual certificado está visível em cada carrossel grande
+        const [certIndex, setCertIndex] = useState({});
+
+        const nextCert = (cardIdx, total) => {
+            setCertIndex((prev) => ({
+                ...prev,
+                [cardIdx]: ((prev[cardIdx] || 0) + 1) % total
+            }));
+        };
+
+        const prevCert = (cardIdx, total) => {
+            setCertIndex((prev) => ({
+                ...prev,
+                [cardIdx]: ((prev[cardIdx] || 0) - 1 + total) % total
+            }));
+        };
+
             // Estados do Chat integrado ao chat.js
             const [chatOpen, setChatOpen] = useState(false);
             const [chatInput, setChatInput] = useState("");
@@ -140,7 +177,7 @@
 
             const WHATSAPP_BASE = "https://wa.me/5522992296380?text=";
             const CURRICULO_GERAL = "https://docs.google.com/document/d/1QZPqTm1xDz0Li2P7Nfx69XagEvKfRcFt/edit?usp=sharing&ouid=107472219722631581930&rtpof=true&sd=true";
-            const CURRICULO_CX = "https://drive.google.com/file/d/1KhrJfYsgVLhIm_nZ9qchzwoyQfKSw6cZ/view?usp=sharing";
+            const CURRICULO_CX = "https://docs.google.com/document/d/1f1Q8yFaxPJRTUhRJpHqmvH60nbUvFgw_/edit?usp=sharing&ouid=107472219722631581930&rtpof=true&sd=true";
             const ARTIGO_PDF = "/midias/Artigo_Congresso_LowCode.docx.pdf";
 
             const abrirWhatsapp = (mensagemPersonalizada = "Olá Tito! Vim pelo seu portfólio de Product Builder e gostaria de conversar.") => {
@@ -220,7 +257,7 @@
                     title: "Product Management, Discovery & UX",
                     tag: "01 • Estratégia & Design",
                     icon: "compass",
-                    summary: "Scrum/Kanban, OKRs vs. KPIs, RICE, MoSCoW, Design Thinking, Figma, UX Writing e acessibilidade (WCAG) livre de dark patterns.",
+                    summary: "Especialista em Design Thinking (Imersão, Ideação, Prototipação e Testes), Scrum/Kanban, OKRs vs. KPIs, RICE, MoSCoW, Figma, UX Writing e acessibilidade (WCAG).",
                     detail: "Inclui o case 'Sauce & Spoons' (Google Project Management — Project Charter, Matriz RACI, Gestão de Riscos), a operação 'Lanchonete Brachile' (redução de lead time) e o estudo de caso 'Claquette' (validação de usabilidade).",
                     gallery: [
                         { src: "/midias/project_management/inauguração_brachileno.jpg", label: "Operação Comercial Brachile" },
@@ -232,8 +269,8 @@
                     title: "Software Architecture & AI Engineering",
                     tag: "02 • Execução Técnica",
                     icon: "cpu",
-                    summary: "Next.js, React, TypeScript, Node.js, Python, SQL (PostgreSQL/Supabase/SQLite), Clean Architecture, Hexagonal, EDA, CQRS e LLMs.",
-                    detail: "Desenvolvimento ponta a ponta com governança arquitetural (ISO/IEC 25010 e Modelo 4+1), evitando dívidas técnicas em fluxos visuais e IA generativa.",
+                    summary: "Next.js, React, TypeScript, Node.js, Python, SQL (PostgreSQL/Supabase/SQLite), Spec Driven Development (SDD), RAG (Retrieval-Augmented Generation) e Agentes de IA.",
+                    detail: "Desenvolvimento ponta a ponta guiado por especificações (SDD) e governança arquitetural (ISO/IEC 25010 e Modelo 4+1). Implemento pipelines de RAG e orquestração de Agentes de IA para automação inteligente sem gerar dívida técnica.",
                     gallery: [
                         { src: "/midias/project_codes/diagrams/Component Diagram1.jpg", label: "Arquitetura CityZem" },
                         { src: "/midias/project_codes/diagrams/modelagem_der.png", label: "Modelagem DER Relacional" },
@@ -257,20 +294,91 @@
             // 2. PRODUTOS EM PRODUÇÃO
             const products = [
                 {
-                    name: "StartUUP",
-                    category: "SaaS • Fábrica de MVPs",
-                    stack: "Next.js • TypeScript • Prisma • Supabase",
-                    desc: "Ecossistema de orquestração algorítmica (Motor S.A.M.) para conectar fundadores, validar riscos e gerenciar equity dinâmico (Slicing Pie).",
-                    link: "https://startuup-plataforma.vercel.app",
-                    img: "/midias/startuup/StartUUP_plataform.png",
+                    name: "Indagas Ltda.",
+                    category: "Full-Stack • Plataforma & Conteúdo",
+                    stack: "Next.js • E-mail Automatizado • Banco em Nuvem",
+                    desc: "Plataforma web corporativa de artigos, conteúdo e podcast com sistema automatizado de notificações por e-mail vinculadas às publicações.",
+                    link: "https://indagas-ltda.vercel.app",
+                    img: "https://images.unsplash.com/photo-1590602847861-f357a9332bbc?q=80&w=1000&auto=format&fit=crop", // Substitua pela capa real quando tiver em /midias/
                     highlights: [
-                        "Motor S.A.M. & Matchmaking: pareamento estrito cruzando Hard Skills, patentes (Classes E a S) e blindagem de Macro-Setor.",
-                        "Tensão e Guilhotina Algorítmica: sistema de Hit Points (HP) atrelado à entrega de Orbes dentro do prazo.",
-                        "Equity em Slicing Pie: ledger que calcula pontos de suor e converte em participação após o deploy (Shipped)."
+                        "Notificações Automatizadas: disparo de e-mails com link direto para cada novo artigo publicado na plataforma.",
+                        "Arquitetura Next.js Full-Stack: renderização otimizada para SEO, carregamento rápido e integração com serviços em nuvem.",
+                        "Fluxo de Conteúdo & Conversão: estrutura pensada para leitura fluida, engajamento contínuo e direcionamento direto ao usuário."
                     ],
                     screens: [
-                        { src: "/midias/startuup/StartUUP_plataform.png", caption: "Plataforma StartUUP" },
-                        { src: "/midias/project_codes/diagrams/navegation_map_startuup.png", caption: "Mapa de Navegação & Arquitetura" }
+                        // Substitua os caminhos abaixo pelos seus prints reais salvos na pasta /midias/indagas/
+                        { src: "https://images.unsplash.com/photo-1590602847861-f357a9332bbc?q=80&w=1000&auto=format&fit=crop", caption: "Capa / Feed Principal" },
+                        { src: "https://images.unsplash.com/photo-1516321318423-f06f85e504b3?q=80&w=1000&auto=format&fit=crop", caption: "Artigos & Leitura" },
+                        { src: "https://images.unsplash.com/photo-1563986768609-322da13575f3?q=80&w=1000&auto=format&fit=crop", caption: "Automação de E-mails" }
+                    ]
+                },
+                {
+                    name: "UUP Software Solutions",
+                    category: "B2B • Consultoria & Software",
+                    stack: "Solution-Oriented Arch • UX Writing • SEO",
+                    desc: "Plataforma corporativa da minha iniciativa de aceleração digital, automações e desenvolvimento de produtos sob medida para PMEs.",
+                    link: "https://uup-site.vercel.app/",
+                    img: "/midias/frontend/tela1_inicial.png",
+                    highlights: [
+                        "Arquitetura Orientada a Soluções: foco B2B com apresentação clara de valor, serviços e captação de clientes.",
+                        "Redução de Carga Cognitiva: navegação linear por camadas e formulários simplificados para conversão.",
+                        "Identidade & Performance: design responsivo de alto contraste otimizado para carregamento rápido."
+                    ],
+                    screens: [
+                        { src: "/midias/frontend/tela1_inicial.png", caption: "Página Inicial UUP" },
+                        { src: "/midias/frontend/tela2_inicial.png", caption: "Serviços & Soluções" },
+                        { src: "/midias/frontend/tela3_vision.png", caption: "Visão Institucional" }
+                    ]
+                },
+                {
+                    name: "Silvia / Livia Modas",
+                    category: "Varejo & Beauty • Mobile-First",
+                    stack: "Design Thinking • UI Responsiva • Conversão",
+                    desc: "Landing page e vitrine virtual integrada para loja de moda e estúdio de beleza, desenhada com foco em escaneabilidade e compra fluida.",
+                    link: "https://sites-clientes-six.vercel.app/",
+                    img: "/midias/frontend/paginasilvia1.png",
+                    highlights: [
+                        "Mobile-First & Hierarquia Visual: botões ao alcance do polegar e catálogo com respiro visual para destacar cada peça.",
+                        "Redução de Atrito no Pedido: atalhos diretos para WhatsApp diminuindo etapas entre escolha e fechamento.",
+                        "Arquitetura de Informação Mista: divisão clara permitindo ao usuário escolher entre Moda e Beauty logo na entrada."
+                    ],
+                    screens: [
+                        { src: "/midias/frontend/paginasilvia1.png", caption: "Hero Split Moda & Beauty" },
+                        { src: "/midias/frontend/paginasilvia2.png", caption: "Serviços do Salão" },
+                        { src: "/midias/frontend/paginasilvia3.png", caption: "Catálogo de Peças" },
+                        { src: "/midias/frontend/páginasilvia4.png", caption: "Localização & Horários" }
+                    ]
+                },
+                {
+                    name: "Tito Impermeabilização",
+                    category: "Institucional • Engenharia",
+                    stack: "Web App • SEO Local • Conversão Direta",
+                    desc: "Site institucional interativo para empresa de impermeabilização predial e industrial, focado em autoridade técnica e solicitação de orçamentos.",
+                    link: "https://tito-impermeabilizacao.vercel.app/",
+                    img: "/midias/frontend/tito_impermeabilizacao.png",
+                    highlights: [
+                        "Apresentação Técnica de Serviços: organização clara de laudos, soluções prediais e garantias para gerar confiança.",
+                        "Captação Rápida de Leads: CTAs estratégicos integrados diretamente ao canal de atendimento comercial.",
+                        "Desempenho & Acessibilidade: layout leve com alto contraste para leitura em campo por celulares."
+                    ],
+                    screens: [
+                        { src: "/midias/frontend/tito_impermeabilizacao.png", caption: "Portal Institucional" }
+                    ]
+                },
+                {
+                    name: "M.A Construções",
+                    category: "Institucional • Construção Civil",
+                    stack: "UX Writing • Responsive UI • SEO Local",
+                    desc: "Plataforma institucional voltada para captação de clientes e vitrine de obras residenciais e comerciais de médio e grande porte.",
+                    link: "https://ma-construcoes.vercel.app/",
+                    img: "/midias/frontend/ma_engenharia.png",
+                    highlights: [
+                        "Vitrine de Obras & Credibilidade: estrutura pensada para destacar projetos entregues e transmitir solidez.",
+                        "Jornada de Orçamento Direta: redução de cliques entre o interesse do cliente e o contato com a engenharia.",
+                        "SEO Local Estruturado: conteúdo otimizado para descoberta orgânica na região de atuação."
+                    ],
+                    screens: [
+                        { src: "/midias/frontend/ma_engenharia.png", caption: "Página Principal M.A" }
                     ]
                 },
                 {
@@ -311,25 +419,6 @@
                         { src: "/midias/blog_my/tela_2.jpeg", caption: "Dashboard & Rascunhos" },
                         { src: "/midias/blog_my/edit_created.jpeg", caption: "Editor & Upload PDF" },
                         { src: "/midias/blog_my/tela_user.jpeg", caption: "Leitor & Download" }
-                    ]
-                },
-                {
-                    name: "Ecossistema UUP",
-                    category: "B2B • Portais & Conversão",
-                    stack: "UX Writing • Mobile-First • SEO Local",
-                    desc: "Soluções digitais sob medida para empresas reais: UUP Software Solutions, Silvia/Livia Modas, Tito Impermeabilização e M.A Construções.",
-                    link: "https://uup-site.vercel.app/",
-                    img: "/midias/frontend/tela1_inicial.png",
-                    highlights: [
-                        "Silvia/Livia Modas: vitrine digital mobile-first com redução de carga cognitiva no checkout.",
-                        "Tito Impermeabilização & M.A Construções: portais institucionais para engenharia civil e proteção predial.",
-                        "UUP Software Solutions: arquitetura B2B orientada a soluções e aceleração digital de PMEs."
-                    ],
-                    screens: [
-                        { src: "/midias/frontend/tela1_inicial.png", caption: "UUP Software Solutions" },
-                        { src: "/midias/frontend/paginasilvia1.png", caption: "Silvia / Livia Modas" },
-                        { src: "/midias/frontend/tito_impermeabilizacao.png", caption: "Tito Impermeabilização" },
-                        { src: "/midias/frontend/ma_engenharia.png", caption: "M.A Construções" }
                     ]
                 },
                 {
@@ -688,22 +777,22 @@
 
                                 {/* Métricas Rápidas */}
                                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-3.5">
-                                    <div className="p-4 sm:p-5 bg-white rounded-2xl border border-zinc-200/90 shadow-sm">
+                                    <div className="p-4 sm:p-5 bg-white rounded-2xl border-2 border-emerald-400/60 shadow-sm">
                                         <span className="font-mono text-[11px] text-emerald-600 font-bold block">ITIL v4</span>
                                         <span className="font-extrabold text-base text-zinc-900">SLA & RCA</span>
                                         <p className="text-xs text-zinc-500 mt-1">Triagem & Causa Raiz</p>
                                     </div>
-                                    <div className="p-4 sm:p-5 bg-white rounded-2xl border border-zinc-200/90 shadow-sm">
+                                    <div className="p-4 sm:p-5 bg-white rounded-2xl border-2 border-emerald-400/60 shadow-sm">
                                         <span className="font-mono text-[11px] text-emerald-600 font-bold block">AGILE</span>
                                         <span className="font-extrabold text-base text-zinc-900">OKRs & RICE</span>
                                         <p className="text-xs text-zinc-500 mt-1">Priorização de Backlog</p>
                                     </div>
-                                    <div className="p-4 sm:p-5 bg-white rounded-2xl border border-zinc-200/90 shadow-sm">
-                                        <span className="font-mono text-[11px] text-emerald-600 font-bold block">UX / UI</span>
-                                        <span className="font-extrabold text-base text-zinc-900">WCAG 2.1</span>
-                                        <p className="text-xs text-zinc-500 mt-1">Design Ético & Figma</p>
+                                    <div className="p-4 sm:p-5 bg-white rounded-2xl border-2 border-emerald-400/60 shadow-sm">
+                                            <span className="font-mono text-[11px] text-emerald-600 font-bold block">DESIGN THINKING</span>
+                                            <span className="font-extrabold text-base text-zinc-900">UX & Discovery</span>
+                                            <p className="text-xs text-zinc-500 mt-1">Imersão, Ideação & WCAG</p>
                                     </div>
-                                    <div className="p-4 sm:p-5 bg-white rounded-2xl border border-zinc-200/90 shadow-sm">
+                                    <div className="p-4 sm:p-5 bg-white rounded-2xl border-2 border-emerald-400/60 shadow-sm">
                                         <span className="font-mono text-[11px] text-emerald-600 font-bold block">ISO 25010</span>
                                         <span className="font-extrabold text-base text-zinc-900">Clean Arch</span>
                                         <p className="text-xs text-zinc-500 mt-1">Qualidade Sistêmica</p>
@@ -821,38 +910,77 @@
                                 <h3 className="text-3xl sm:text-4xl font-serif text-zinc-950">Certificações em UX Design, Gestão de Projetos & Engenharia</h3>
                             </div>
 
-                            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                                {certificationsList.map((cert, cIdx) => (
+                        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                            {certificationsList.map((cert, cIdx) => {
+                                const safeCertIndex = typeof certIndex === 'object' && certIndex !== null ? certIndex : {};
+                                const currentIdx = safeCertIndex[cIdx] || 0;
+                                const images = Array.isArray(cert.images) ? cert.images : [];
+                                const currentImg = images[currentIdx] || images[0];
+                                const hasMultiple = images.length > 1;
+
+                                if (!currentImg) return null;
+
+                                return (
                                     <div key={cIdx} className="p-6 sm:p-7 rounded-3xl bg-white border border-zinc-200/90 shadow-lg flex flex-col justify-between">
                                         <div>
-                                            <span className="inline-block px-3.5 py-1 rounded-full bg-emerald-50 text-emerald-700 font-mono text-[11px] font-bold uppercase mb-3">
-                                                {cert.issuer}
-                                            </span>
+                                            <div className="flex items-center justify-between gap-2 mb-3">
+                                                <span className="inline-block px-3.5 py-1 rounded-full bg-emerald-50 text-emerald-700 font-mono text-[11px] font-bold uppercase">
+                                                    {cert.issuer}
+                                                </span>
+                                                {hasMultiple && (
+                                                    <span className="font-mono text-xs text-zinc-500 font-bold">
+                                                        {currentIdx + 1} / {images.length}
+                                                    </span>
+                                                )}
+                                            </div>
                                             <h4 className="text-xl font-bold text-zinc-900 mb-2 leading-snug">{cert.title}</h4>
                                             <p className="text-sm sm:text-[15px] text-zinc-600 leading-relaxed mb-5">{cert.desc}</p>
                                         </div>
 
-                                        {/* No mobile desliza horizontalmente com tamanho legível; no desktop organiza em grid */}
-                                        <div className={`flex sm:grid gap-3 overflow-x-auto no-scrollbar snap-x pb-1 ${cert.images.length === 1 ? 'sm:grid-cols-1' : cert.images.length <= 3 ? 'sm:grid-cols-3' : 'sm:grid-cols-3'}`}>
-                                            {cert.images.map((imgItem, iIdx) => (
-                                                <div 
-                                                    key={iIdx}
-                                                    onClick={() => window.open(imgItem.src, '_blank')}
-                                                    className={`${cert.images.length === 1 ? 'w-full' : 'min-w-[72%] sm:min-w-0'} snap-start group/cert relative aspect-video rounded-2xl overflow-hidden bg-zinc-900 border border-zinc-200 cursor-zoom-in shadow-sm shrink-0`}
-                                                    title={`Clique para ampliar: ${imgItem.label}`}
+                                        <div className="relative aspect-video w-full rounded-2xl overflow-hidden bg-zinc-900 border border-zinc-200 shadow-sm group">
+                                            <img
+                                                src={currentImg.src}
+                                                alt={currentImg.label}
+                                                onClick={() => hasMultiple ? nextCert(cIdx, images.length) : window.open(currentImg.src, '_blank')}
+                                                className="w-full h-full object-cover cursor-pointer transition-all duration-300"
+                                            />
+
+                                            {hasMultiple && (
+                                                <>
+                                                    <button
+                                                        onClick={(e) => { e.stopPropagation(); prevCert(cIdx, images.length); }}
+                                                        aria-label="Certificado anterior"
+                                                        className="absolute left-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-zinc-950/80 hover:bg-emerald-500 hover:text-zinc-950 text-white border border-white/20 flex items-center justify-center shadow-lg transition-all active:scale-90"
+                                                    >
+                                                        <Icon name="chevron-left" size={20} />
+                                                    </button>
+                                                    <button
+                                                        onClick={(e) => { e.stopPropagation(); nextCert(cIdx, images.length); }}
+                                                        aria-label="Próximo certificado"
+                                                        className="absolute right-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-zinc-950/80 hover:bg-emerald-500 hover:text-zinc-950 text-white border border-white/20 flex items-center justify-center shadow-lg transition-all active:scale-90"
+                                                    >
+                                                        <Icon name="chevron-right" size={20} />
+                                                    </button>
+                                                </>
+                                            )}
+
+                                            <div className="absolute bottom-0 inset-x-0 bg-zinc-950/80 backdrop-blur-sm px-3.5 py-2 flex items-center justify-between gap-2">
+                                                <span className="text-white text-xs font-mono truncate">
+                                                    {currentImg.label} {hasMultiple ? "• Clique para avançar" : ""}
+                                                </span>
+                                                <button
+                                                    onClick={(e) => { e.stopPropagation(); window.open(currentImg.src, '_blank'); }}
+                                                    className="text-emerald-400 hover:text-emerald-300 text-[11px] font-mono font-bold uppercase shrink-0 inline-flex items-center gap-1"
                                                 >
-                                                    <img src={imgItem.src} alt={imgItem.label} className="w-full h-full object-cover group-hover/cert:scale-105 transition-transform duration-300" />
-                                                    <span className="absolute bottom-0 inset-x-0 bg-black/80 text-white text-[10px] font-mono px-2.5 py-1 truncate text-center">
-                                                        {imgItem.label}
-                                                    </span>
-                                                </div>
-                                            ))}
+                                                    <Icon name="maximize-2" size={12} /> Ampliar
+                                                </button>
+                                            </div>
                                         </div>
                                     </div>
-                                ))}
-                            </div>
+                                );
+                            })}
                         </div>
-
+                    </div>
                         {/* Cards de Laboratório & Extensão */}
                         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
                             <div className="p-6 sm:p-8 rounded-3xl bg-white border border-zinc-200/90 shadow-lg flex flex-col justify-between">
@@ -910,7 +1038,8 @@
                                         <div>
                                             <h4 className="font-bold text-lg text-zinc-900 mb-1">Stack Principal</h4>
                                             <p className="text-zinc-600 text-sm sm:text-[15px] leading-relaxed">
-                                                Next.js, React, TypeScript, Node.js, Python, SQL (PostgreSQL / Supabase / SQLite / MySQL), Prisma, Docker, Git/GitHub, n8n, LLMs e Figma.
+                                                <strong>Engenharia & IA:</strong> Spec Driven Development (SDD), RAG (Retrieval-Augmented Generation), Agentes de IA, LLMs, n8n, Next.js, React, TypeScript, Node.js, Python.<br/>
+                                                <strong>Dados & Design:</strong> SQL (PostgreSQL / Supabase / SQLite / MySQL), Prisma, Docker, Git/GitHub, Design Thinking e Figma.
                                             </p>
                                         </div>
                                     </div>
@@ -921,8 +1050,11 @@
                                         </div>
                                         <div>
                                             <h4 className="font-bold text-lg text-zinc-900 mb-1">Formação & Certificações Oficiais</h4>
-                                            <p className="text-zinc-600 text-sm sm:text-[15px] leading-relaxed">
-                                                Engenharia de Software (6º Período — UNOPAR) • Certificações Google em UX Design, Project Management e Data Analytics • IBM Data Analytics.
+                                            <p>
+                                                <strong className="text-zinc-900">Engenharia de Software (6º Período — UNOPAR):</strong> Arquitetura de software (ISO/IEC 25010, MVC, Clean Arch), levantamento de requisitos, UML, Spec Driven Development (SDD) e qualidade de sistemas.
+                                            </p>
+                                            <p>
+                                                <strong className="text-zinc-900">Ciência da Computação (3º Período — Estácio):</strong> Lógica computacional, algoritmos e estruturas de dados, programação orientada a objetos e fundamentos de computação e banco de dados.
                                             </p>
                                         </div>
                                     </div>
@@ -1018,11 +1150,14 @@
                                 <button onClick={() => scrollTo('architecture-labs')} className="hover:text-emerald-600 transition-colors py-1">Certificados</button>
                                 <button onClick={() => scrollTo('credentials')} className="hover:text-emerald-600 transition-colors py-1">Contato</button>
                             </div>
-                            <div className="text-center md:text-right">
-                                <p className="text-[11px] text-zinc-400 uppercase tracking-widest mb-1">Architected by</p>
-                                <a href="https://uup-site.vercel.app/" target="_blank" rel="noopener noreferrer" className="text-sm font-extrabold text-zinc-900">
-                                    UUP <span className="text-emerald-600">SOFTWARE SOLUTIONS</span>
-                                </a>
+                           <div className="text-center md:text-right">
+                                <p className="text-[11px] text-zinc-400 uppercase tracking-widest mb-1">Desenvolvido por</p>
+                                <p className="text-sm font-extrabold text-zinc-900">
+                                    JNT <span className="text-emerald-600">NETO</span>
+                                </p>
+                                <p className="text-[11px] text-zinc-400 mt-1">
+                                    &copy; {new Date().getFullYear()} Todos os direitos reservados.
+                                </p>
                             </div>
                         </div>
                     </footer>
