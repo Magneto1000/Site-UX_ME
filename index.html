@@ -2,7 +2,7 @@
 <html lang="pt-BR" class="scroll-smooth">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover">
     <title>Juraci Tito Neto | Product Builder • AI & Full-Stack Engineer</title>
     
     <!-- 1. MOTORES (React & Babel) -->
@@ -21,60 +21,75 @@
     <script src="js/chat.js"></script>
 
     <style>
-        body { 
-            font-family: 'Inter', sans-serif; 
-            scroll-behavior: smooth; 
-            -webkit-tap-highlight-color: transparent;
-        }
-        h1, h2, h3, .font-serif { font-family: 'Playfair Display', serif; }
-        .font-mono { font-family: 'JetBrains Mono', monospace; }
-        
-        .hero-side { 
-            transition: all 0.8s cubic-bezier(0.23, 1, 0.32, 1); 
-        }
-        
-        .glass {
-            background: rgba(255, 255, 255, 0.88);
-            backdrop-filter: blur(14px);
-            -webkit-backdrop-filter: blur(14px);
-            border-bottom: 1px solid rgba(0, 0, 0, 0.06);
-        }
+       <style>
+    html {
+        font-size: 16px;
+        -webkit-text-size-adjust: 100%;
+        overflow-x: hidden;
+        max-width: 100vw;
+    }
 
-        .glass-dark {
-            background: rgba(9, 9, 11, 0.88);
-            backdrop-filter: blur(16px);
-            -webkit-backdrop-filter: blur(16px);
-            border: 1px solid rgba(255, 255, 255, 0.14);
-        }
+    body {
+        font-family: 'Inter', sans-serif;
+        scroll-behavior: smooth;
+        -webkit-tap-highlight-color: transparent;
+        overflow-x: hidden;
+        max-width: 100vw;
+        width: 100%;
+        margin: 0;
+    }
 
-        /* Oculta barra de rolagem horizontal em carrosséis touch mantendo o deslize nativo */
-        .no-scrollbar::-webkit-scrollbar { display: none; }
-        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    #root {
+        width: 100%;
+        max-width: 100vw;
+        overflow-x: hidden;
+    }
 
-        ::-webkit-scrollbar { width: 6px; }
-        ::-webkit-scrollbar-track { background: #09090b; }
-        ::-webkit-scrollbar-thumb { background: #10b981; border-radius: 10px; }
-        
-        html {
-            font-size: 20px !important;
-            -webkit-text-size-adjust: 100%;
-            overflow-x: hidden !important;
-            max-width: 100vw !important;
-        }
+    h1, h2, h3, .font-serif { font-family: 'Playfair Display', serif; }
+    .font-mono { font-family: 'JetBrains Mono', monospace; }
 
+    .hero-side {
+        transition: all 0.8s cubic-bezier(0.23, 1, 0.32, 1);
+    }
+
+    .glass {
+        background: rgba(255, 255, 255, 0.88);
+        backdrop-filter: blur(14px);
+        -webkit-backdrop-filter: blur(14px);
+        border-bottom: 1px solid rgba(0, 0, 0, 0.06);
+    }
+
+    .glass-dark {
+        background: rgba(9, 9, 11, 0.88);
+        backdrop-filter: blur(16px);
+        -webkit-backdrop-filter: blur(16px);
+        border: 1px solid rgba(255, 255, 255, 0.14);
+    }
+
+    /* Oculta barra de rolagem horizontal em carrosséis touch mantendo o deslize nativo */
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: #09090b; }
+    ::-webkit-scrollbar-thumb { background: #10b981; border-radius: 10px; }
+
+    /* Escala confortável apenas para celulares (até 768px) */
     @media (max-width: 768px) {
+        html {
+            font-size: 18px !important;
+        }
+
+        body {
+            zoom: 1.1;
+        }
+
         .footer-fixo {
             flex-direction: column;
             height: auto;
             padding: 10px;
         }
     }
-
-        body {
-            overflow-x: hidden !important;
-            max-width: 100vw !important;
-            width: 100% !important;
-        }
     
     </style>
 </head>
