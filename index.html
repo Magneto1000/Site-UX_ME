@@ -62,11 +62,13 @@
             max-width: 100vw !important;
         }
 
-        @media (min-width: 1024px) {
-            html {
-                font-size: 210px !important;
-            }
+    @media (max-width: 768px) {
+        .footer-fixo {
+            flex-direction: column;
+            height: auto;
+            padding: 10px;
         }
+    }
 
         body {
             overflow-x: hidden !important;
