@@ -123,6 +123,11 @@ h1, h2, h3, .font-serif { font-family: 'Playfair Display', serif; }
 
     button, a {
         min-height: 44px;
+        max-width: 100% !important;
+        white-space: normal !important;
+        word-break: break-word !important;
+        text-align: center;
+        box-sizing: border-box !important;
     }
 
     /* Força vídeos e iframes a ocuparem toda a largura do card */
@@ -158,5 +163,33 @@ h1, h2, h3, .font-serif { font-family: 'Playfair Display', serif; }
         width: 100% !important;
         min-width: 0 !important;
         height: auto !important;
+    }
+
+    /* Quebra linhas de botões dentro dos cards (ex: área do vídeo) */
+    section [class*="flex"] {
+        flex-wrap: wrap !important;
+    }
+
+    /* Limita o tamanho da fonte dos botões para não explodirem com zoom + 24px */
+    section button,
+    section a {
+        font-size: 0.75rem !important;
+        padding-left: 0.8rem !important;
+        padding-right: 0.8rem !important;
+    }
+
+    /* Desativa o zoom na janela do chat e ajusta para caber na tela inteira */
+    [class*="z-[200]"],
+    [class*="z-[250]"],
+    [class*="z-[300]"],
+    [id*="chat"],
+    [class*="chat-window"],
+    [class*="chat-container"] {
+        zoom: 0.72 !important;
+        left: 0 !important;
+        right: 0 !important;
+        width: 100% !important;
+        max-width: 100vw !important;
+        box-sizing: border-box !important;
     }
 }
