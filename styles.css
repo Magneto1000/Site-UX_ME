@@ -85,10 +85,10 @@ h1, h2, h3, .font-serif { font-family: 'Playfair Display', serif; }
 .no-scrollbar::-webkit-scrollbar { display: none; }
 .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 
-/* Amplia textos, títulos e alivia efeitos pesados no mobile */
+/* Ajustes mobile mantendo a escala que você definiu */
 @media (max-width: 768px) {
     html {
-        font-size: 24px !important; /* Aumenta todo o Tailwind (rem) em ~12,5% */
+        font-size: 24px !important;
     }
 
     body {
@@ -122,6 +122,41 @@ h1, h2, h3, .font-serif { font-family: 'Playfair Display', serif; }
     }
 
     button, a {
-        min-height: 44px; /* Área de toque confortável padrão mobile */
+        min-height: 44px;
+    }
+
+    /* Força vídeos e iframes a ocuparem toda a largura do card */
+    video,
+    iframe {
+        width: 100% !important;
+        height: auto !important;
+        min-height: 200px !important;
+        aspect-ratio: 16 / 9;
+        object-fit: cover;
+        display: block;
+    }
+
+    /* Amplia imagens dentro de cards (Oficina de UX, Maratona de Algoritmos, etc.) */
+    main img,
+    section img,
+    article img {
+        width: 100% !important;
+        height: auto !important;
+        min-height: 180px !important;
+        max-height: 360px !important;
+        object-fit: cover;
+        display: block;
+    }
+
+    /* Evita que cards em grids fiquem espremidos ou com altura achatada */
+    section [class*="grid"] {
+        grid-template-columns: 1fr !important;
+        gap: 1.25rem !important;
+    }
+
+    section [class*="grid"] > * {
+        width: 100% !important;
+        min-width: 0 !important;
+        height: auto !important;
     }
 }
