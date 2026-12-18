@@ -1,0 +1,86 @@
+* {
+    box-sizing: border-box;
+}
+
+html {
+    font-size: 16px;
+    -webkit-text-size-adjust: 100%;
+    scroll-behavior: smooth;
+    overflow-x: hidden;
+    max-width: 100%;
+}
+
+body {
+    font-family: 'Inter', sans-serif;
+    -webkit-tap-highlight-color: transparent;
+    overflow-x: hidden;
+    max-width: 100%;
+    width: 100%;
+    margin: 0;
+}
+
+#root {
+    width: 100%;
+    max-width: 100%;
+    overflow-x: hidden;
+}
+
+h1, h2, h3, .font-serif { font-family: 'Playfair Display', serif; }
+.font-mono { font-family: 'JetBrains Mono', monospace; }
+
+.hero-side {
+    transition: all 0.8s cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+.glass {
+    background: rgba(255, 255, 255, 0.90);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border-bottom: 1px solid rgba(0, 0, 0, 0.06);
+}
+
+.glass-dark {
+    background: rgba(9, 9, 11, 0.88);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+/* Deslize horizontal suave em carrosséis no mobile */
+.no-scrollbar::-webkit-scrollbar { display: none; }
+.no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+/* Amplia textos, títulos e cards apenas no mobile (sem zoom artificial) */
+@media (max-width: 768px) {
+    html {
+        font-size: 18px !important; /* Aumenta todo o Tailwind (rem) em ~12,5% */
+    }
+
+    body {
+        font-size: 1rem;
+        line-height: 1.6;
+        overflow-x: hidden;
+    }
+
+    h1 {
+        font-size: 2.2rem !important;
+        line-height: 1.15 !important;
+    }
+
+    h2 {
+        font-size: 1.8rem !important;
+        line-height: 1.2 !important;
+    }
+
+    h3 {
+        font-size: 1.4rem !important;
+    }
+
+    p {
+        font-size: 1rem !important;
+    }
+
+    button, a {
+        min-height: 44px; /* Área de toque confortável padrão mobile */
+    }
+}
