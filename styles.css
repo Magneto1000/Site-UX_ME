@@ -88,14 +88,14 @@ h1, h2, h3, .font-serif { font-family: 'Playfair Display', serif; }
 /* Amplia textos, títulos e alivia efeitos pesados no mobile */
 @media (max-width: 768px) {
     html {
-        font-size: 22px !important; /* Aumenta todo o Tailwind (rem) em ~12,5% */
+        font-size: 24px !important; /* Aumenta todo o Tailwind (rem) em ~12,5% */
     }
 
     body {
         font-size: 1rem;
         line-height: 1.6;
         overflow-x: hidden;
-        zoom: 1.3;
+        zoom: 1.5;
     }
 
     .glass, .glass-dark {
