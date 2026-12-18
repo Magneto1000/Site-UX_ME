@@ -114,7 +114,7 @@
                 {
                     id: 1,
                     sender: "ai",
-                    text: "Oi! Eu sou a IA do **Tito Neto**. Pergunte sobre os projetos em produção, arquitetura de software, experiência em CX/Suporte ou clique abaixo para falar direto no WhatsApp!",
+                    text: "Oi! Eu sou a IA do **Neto**. Pergunte sobre os projetos em produção, arquitetura de software, experiência em CX/Suporte ou clique abaixo para falar direto no WhatsApp!",
                     ctaWhatsapp: false
                 }
             ]);
@@ -127,7 +127,7 @@
             const CURRICULO_CX = "https://docs.google.com/document/d/1f1Q8yFaxPJRTUhRJpHqmvH60nbUvFgw_/edit?usp=sharing&ouid=107472219722631581930&rtpof=true&sd=true";
             const ARTIGO_PDF = "/midias/Artigo_Congresso_LowCode.docx.pdf";
 
-            const abrirWhatsapp = (mensagemPersonalizada = "Olá Tito! Vim pelo seu portfólio de Product Builder e gostaria de conversar.") => {
+            const abrirWhatsapp = (mensagemPersonalizada = "Olá Neto! Vim pelo seu portfólio de Product Builder e gostaria de conversar.") => {
                 window.open(WHATSAPP_BASE + encodeURIComponent(mensagemPersonalizada), "_blank", "noopener,noreferrer");
             };
 
@@ -166,7 +166,7 @@
                 setTimeout(() => {
                     const respostaDoChatJs = typeof window.buscarRespostaIA === "function"
                         ? window.buscarRespostaIA(texto)
-                        : "Olá! Para falar diretamente com o Tito sobre projetos ou oportunidades, clique no botão do WhatsApp abaixo.";
+                        : "Olá! Para falar diretamente com o Neto sobre projetos ou oportunidades, clique no botão do WhatsApp abaixo.";
 
                     const mostrarBotaoWhatsapp = deveExibirWhatsapp(texto, respostaDoChatJs);
 
@@ -400,7 +400,26 @@
                         "Interface Enxuta: foco total em velocidade de resposta e baixa carga cognitiva."
                     ],
                     screens: []
-                }
+                },
+                {
+    name: "StartUUP",
+    category: "SaaS • Gestão de Projetos & MVP",
+    stack: "Next.js • TypeScript • Tailwind • Supabase",
+    desc: "Plataforma full-stack de gestão de projetos clean e lean startups com máximo grau de abstração e interatividade, sincronização offline-first e acompanhamento visual de prazos em tempo real para equipes ágeis colaborando e competindo em um ecossitema gamificado.",
+    link: "https://startuup.vercel.app", // Substitua pela URL exata de produção na Vercel, se for diferente
+    img: "./midias/new_images/StartUUP_plataform.png", // Ajuste para o nome exato do arquivo da imagem principal na sua pasta
+    highlights: [
+        "Motor Visual 'Guillotine' de Prazos: feedback visual em pixel-art que acompanha o avanço e o risco das entregas.",
+        "MVP Roadmap Colaborativo: gestão compartilhada de marcos da equipe com sistema de Orbs de dano e regeneração.",
+        "Kanban & Offline-First: quadros de tarefas com cache local, sincronização assíncrona e persistência no Supabase (PostgreSQL).",
+        "Autenticação Segura: controle de acesso e gerenciamento de projetos e tarefas reais por usuário."
+    ],
+    screens: [
+        // Se tiver outras capturas na pasta, adicione os caminhos aqui:
+        // "./midias/new_images/tela2_startuup.png",
+        // "./midias/new_images/tela3_startuup.png"
+    ]
+}
             ];
 
             // 3. DIAGRAMAS & EVIDÊNCIAS TÉCNICAS
@@ -581,7 +600,7 @@
                                 </span>
                                 <h2 className="text-5xl sm:text-6xl md:text-8xl font-serif italic mb-2.5">Product</h2>
                                 <p className="text-sm sm:text-base text-zinc-200 max-w-xs sm:max-w-sm font-light leading-relaxed md:opacity-0 group-hover:opacity-100 transition-all">
-                                    Da escuta ativa do cliente ao protótipo validado no Figma.
+                                     Colocando sempre pessoas antes de processos...
                                 </p>
                                 <span className="mt-4 px-6 py-2.5 border border-white/35 rounded-full text-[11px] font-bold uppercase tracking-widest md:opacity-0 group-hover:opacity-100 transition-all md:translate-y-2 group-hover:translate-y-0 bg-white/10 backdrop-blur-md">
                                     Explorar Processo
@@ -606,7 +625,7 @@
                                 </span>
                                 <h2 className="text-5xl sm:text-6xl md:text-8xl font-serif italic mb-2.5">Build</h2>
                                 <p className="text-sm sm:text-base text-zinc-200 max-w-xs sm:max-w-sm font-light leading-relaxed md:opacity-0 group-hover:opacity-100 transition-all">
-                                    Sistemas modulares, Next.js, Python, SQL e IA em produção.
+                                    Construindo Sistemas modulares, Next.js, Python, SQL e IA em produção.
                                 </p>
                                 <span className="mt-4 px-6 py-2.5 border border-white/35 rounded-full text-[11px] font-bold uppercase tracking-widest md:opacity-0 group-hover:opacity-100 transition-all md:translate-y-2 group-hover:translate-y-0 bg-white/10 backdrop-blur-md">
                                     Ver Produtos Vivos
